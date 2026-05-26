@@ -1,0 +1,4404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Storm Raster | Rastreador Automotivo</title>
+
+  <!-- Google Fonts + Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <!-- Leaflet CSS e JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0f1c;
+      color: #f0f3fa;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #131a2c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c3e66;
+      border-radius: 8px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 24px 20px 100px 20px;
+      background: radial-gradient(circle at 10% 20%, rgba(12, 20, 35, 0.9), rgba(2, 6, 18, 0.98));
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ==================== LOGO STORM RASTER PREMIUM ==================== */
+    .storm-logo{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin-bottom:30px;
+    }
+
+    .storm-logo img{
+      width:280px;
+      max-width:90%;
+      object-fit:contain;
+      filter: drop-shadow(0 0 10px rgba(0,102,255,0.5)) drop-shadow(0 0 25px rgba(0,102,255,0.25));
+      animation: logoGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes logoGlow{
+      0%{
+        transform:scale(1);
+        filter: drop-shadow(0 0 10px rgba(0,102,255,0.5)) drop-shadow(0 0 25px rgba(0,102,255,0.25));
+      }
+      50%{
+        transform:scale(1.02);
+        filter: drop-shadow(0 0 18px rgba(0,102,255,0.8)) drop-shadow(0 0 35px rgba(0,102,255,0.4));
+      }
+      100%{
+        transform:scale(1);
+        filter: drop-shadow(0 0 10px rgba(0,102,255,0.5)) drop-shadow(0 0 25px rgba(0,102,255,0.25));
+      }
+    }
+
+    .logo-fallback {
+      text-align: center;
+    }
+    .logo-fallback .storm-main {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #FFFFFF 20%, #5cb8ff 50%, #3c9eff 80%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+    }
+    .logo-fallback .raster-line {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #b8d4ff, #7aa9ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo-fallback .tracker-line {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #7e8fb0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ==================== TELA DE LOGIN ==================== */
+    .login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, #0a1a3a, #001a4a);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 2px solid rgba(60, 158, 255, 0.4);
+      box-shadow: 0 0 30px rgba(0, 100, 255, 0.3), 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo-icon i {
+      font-size: 2.8rem;
+      color: #fff;
+      filter: drop-shadow(0 0 10px rgba(60, 158, 255, 0.8));
+    }
+
+    .storm-main {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #FFFFFF 20%, #5cb8ff 50%, #3c9eff 80%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .logo-sub {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .raster-line {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #b8d4ff, #7aa9ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .tracker-line {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #7e8fb0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tracker-line .dot {
+      width: 5px;
+      height: 5px;
+      background: #3c9eff;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 16px;
+      font-size: 0.75rem;
+      color: #7e8fb0;
+    }
+
+    .remember-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .remember-check input {
+      accent-color: #3c9eff;
+      width: 16px;
+      height: 16px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: rgba(12, 18, 30, 0.8);
+      border-radius: 20px;
+      padding: 4px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(66, 153, 225, 0.2);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      color: #7e8fb0;
+      background: transparent;
+      border: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 100, 255, 0.4);
+    }
+
+    .auth-tab:hover:not(.active) {
+      background: rgba(60, 158, 255, 0.1);
+      color: #b0c8f0;
+    }
+
+    .login-card {
+      background: rgba(12, 18, 30, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(66, 153, 225, 0.25);
+      border-radius: 36px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #1a2a44, #0a1a3a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      border: 2px solid rgba(66, 153, 225, 0.3);
+      font-size: 2.5rem;
+      color: #7aa9ff;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-avatar.logged-in {
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      border-color: #3c9eff;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(0, 100, 255, 0.3);
+    }
+
+    .user-avatar.admin-avatar {
+      background: linear-gradient(135deg, #8B0000, #FF4500);
+      border-color: #FF6347;
+      color: #FFD700;
+      box-shadow: 0 0 20px rgba(255, 69, 0, 0.4);
+    }
+
+    .welcome-text {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .welcome-text h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .welcome-text p {
+      font-size: 0.8rem;
+      color: #7e8fb0;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #7e8fb0;
+      margin-bottom: 6px;
+      display: block;
+      letter-spacing: 0.5px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(18, 26, 40, 0.8);
+      border: 1px solid rgba(66, 153, 225, 0.2);
+      border-radius: 16px;
+      font-size: 0.95rem;
+      color: #f0f3fa;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      border-color: #3c9eff;
+      box-shadow: 0 0 0 3px rgba(60, 158, 255, 0.15);
+      background: rgba(25, 35, 55, 0.9);
+    }
+
+    .input-field::placeholder {
+      color: #4a5578;
+    }
+
+    .pin-input-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .pin-input {
+      width: 52px;
+      height: 60px;
+      background: rgba(18, 26, 40, 0.8);
+      border: 1px solid rgba(66, 153, 225, 0.2);
+      border-radius: 16px;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f0f3fa;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all 0.3s ease;
+      caret-color: transparent;
+    }
+
+    .pin-input:focus {
+      border-color: #3c9eff;
+      box-shadow: 0 0 0 3px rgba(60, 158, 255, 0.15);
+      background: rgba(25, 35, 55, 0.9);
+    }
+
+    .pin-input.filled {
+      border-color: #3c9eff;
+      background: rgba(25, 35, 55, 0.9);
+    }
+
+    .error-message {
+      color: #ff6060;
+      font-size: 0.75rem;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+      animation: shake 0.5s;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      border: none;
+      border-radius: 24px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      box-shadow: 0 8px 24px rgba(0, 100, 255, 0.3);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 100, 255, 0.4);
+    }
+
+    .login-btn:active {
+      transform: scale(0.98);
+    }
+
+    .login-btn:disabled {
+      background: #1a2a44;
+      cursor: not-allowed;
+      box-shadow: none;
+      color: #7e8fb0;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: #4a5578;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(66, 153, 225, 0.2);
+    }
+
+    .biometric-btn {
+      width: 100%;
+      padding: 14px;
+      background: rgba(10, 15, 26, 0.7);
+      border: 1px solid rgba(66, 153, 225, 0.2);
+      border-radius: 24px;
+      color: #7aa9ff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .biometric-btn:hover {
+      background: rgba(20, 30, 50, 0.8);
+      border-color: #3c9eff;
+      color: #fff;
+    }
+
+    .biometric-btn i {
+      font-size: 1.2rem;
+    }
+
+    .alternative-login {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .link-text {
+      color: #639eff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .link-text:hover {
+      color: #3c9eff;
+      text-decoration: underline;
+    }
+
+    .plan-card {
+      background: linear-gradient(135deg, rgba(10, 30, 60, 0.9), rgba(5, 15, 35, 0.95));
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .plan-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffcc00, #ff9900);
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .plan-price {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 8px 0;
+    }
+
+    .plan-price small {
+      font-size: 0.8rem;
+      color: #7e8fb0;
+      font-weight: 400;
+    }
+
+    .plan-price .old-price {
+      font-size: 0.9rem;
+      color: #ff6060;
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+
+    .plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .plan-features li {
+      padding: 6px 0;
+      font-size: 0.85rem;
+      color: #b0c8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plan-features li i {
+      color: #2aff7a;
+      font-size: 0.8rem;
+    }
+
+    .plan-guarantee {
+      font-size: 0.7rem;
+      color: #7e8fb0;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .plan-guarantee i {
+      color: #2aff7a;
+    }
+
+    .payment-summary {
+      background: rgba(10, 15, 26, 0.5);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 0.75rem;
+    }
+
+    .payment-summary div {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+
+    .payment-summary .total {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 700;
+      color: #2aff7a;
+    }
+
+    .vehicle-register-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .vehicle-register-screen.active {
+      display: flex;
+    }
+
+    .vehicle-register-container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .vehicle-register-card {
+      background: rgba(12, 18, 30, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(66, 153, 225, 0.25);
+      border-radius: 36px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      margin-bottom: 20px;
+    }
+
+    .vehicle-register-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #0a1a3a, #001a4a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      border: 2px solid rgba(60, 158, 255, 0.4);
+      font-size: 2.5rem;
+      color: #7aa9ff;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(66, 153, 225, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.active {
+      background: #3c9eff;
+      box-shadow: 0 0 12px rgba(60, 158, 255, 0.6);
+      width: 30px;
+      border-radius: 20px;
+    }
+
+    .step-dot.completed {
+      background: #2aff7a;
+    }
+
+    .step-content {
+      display: none;
+    }
+
+    .step-content.active {
+      display: block;
+    }
+
+    .schedule-card {
+      background: linear-gradient(135deg, rgba(10, 30, 60, 0.9), rgba(5, 15, 35, 0.95));
+      border: 1px solid rgba(255, 204, 0, 0.3);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .register-content {
+      display: none;
+    }
+
+    .register-content.active {
+      display: block;
+    }
+
+    .login-content {
+      display: block;
+    }
+
+    .login-content.hidden {
+      display: none;
+    }
+
+    .main-screen {
+      display: none;
+    }
+
+    .main-screen.active {
+      display: block;
+    }
+
+    .login-screen.hidden {
+      display: none;
+    }
+
+    .vehicle-register-screen.hidden {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      background: rgba(18, 26, 40, 0.8);
+      backdrop-filter: blur(4px);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: #ccddf8;
+      border: 1px solid rgba(66, 153, 225, 0.2);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: #1a2a44;
+      border-color: #2c6e9e;
+      color: #fff;
+      transform: scale(0.96);
+    }
+
+    .logo-area {
+      text-align: center;
+    }
+
+    .logo-area .storm-main {
+      font-size: 1.9rem;
+      letter-spacing: 3px;
+      margin-bottom: 2px;
+    }
+
+    .logo-area .raster-line {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .user-greeting {
+      background: rgba(10, 15, 26, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(66, 153, 225, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-info i {
+      color: #3c9eff;
+      font-size: 1.1rem;
+    }
+
+    .user-info span {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #8B0000, #FF4500);
+      color: #FFD700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .glass-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 128, 255, 0.2);
+      border-radius: 32px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .vehicle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .badge-car {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #7aa9ff;
+      background: rgba(0, 110, 255, 0.15);
+      padding: 4px 12px;
+      border-radius: 40px;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #2aff7a;
+      background: rgba(42, 255, 122, 0.12);
+      padding: 4px 12px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-badge i {
+      font-size: 0.65rem;
+    }
+
+    .ignition-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 40px;
+      margin-left: 4px;
+    }
+
+    .ignition-status.on {
+      color: #2aff7a;
+      background: rgba(42, 255, 122, 0.12);
+      border: 1px solid rgba(42, 255, 122, 0.3);
+    }
+
+    .ignition-status.off {
+      color: #ff6060;
+      background: rgba(255, 96, 96, 0.12);
+      border: 1px solid rgba(255, 96, 96, 0.3);
+    }
+
+    .ignition-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .ignition-status.on .ignition-dot {
+      background: #2aff7a;
+      box-shadow: 0 0 8px #2aff7a;
+      animation: pulseDot 1.2s infinite;
+    }
+
+    .ignition-status.off .ignition-dot {
+      background: #ff6060;
+      box-shadow: 0 0 6px #ff6060;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    .vehicle-name {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 8px 0 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .vehicle-details-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #b0c8f0;
+      flex-wrap: wrap;
+    }
+
+    .vehicle-detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vehicle-detail-item small {
+      font-size: 0.65rem;
+      color: #7e8fb0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .vehicle-detail-item strong {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f0f3fa;
+    }
+
+    .vehicle-detail-item .plate-text {
+      font-family: monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #e0eaff, #b0d4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .map-container {
+      position: relative;
+      border-radius: 34px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid rgba(66, 153, 225, 0.3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      height: 260px;
+      background: #0a0f1c;
+    }
+
+    #interactiveMap {
+      width: 100%;
+      height: 100%;
+      background: #0b1120;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(0, 0, 0, 0.5) !important;
+      color: #aaa !important;
+      font-size: 9px !important;
+      backdrop-filter: blur(4px);
+      border-radius: 12px;
+      padding: 2px 6px;
+    }
+    .leaflet-control-attribution a {
+      color: #7aa9ff !important;
+    }
+
+    .location-info {
+      background: rgba(12, 18, 30, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      border: 1px solid rgba(66, 153, 225, 0.2);
+    }
+
+    .address-box small {
+      color: #639eff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .address-box h3 {
+      font-size: 1.05rem;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .address-box p {
+      font-size: 0.75rem;
+      color: #9aaecf;
+      margin-top: 4px;
+    }
+
+    .live-tag {
+      background: #0f2f1c;
+      color: #35ff8b;
+      border-radius: 60px;
+      padding: 8px 16px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(53, 255, 139, 0.3);
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 12px 0 20px;
+    }
+
+    .action-card {
+      background: rgba(10, 15, 26, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 18px 8px;
+      text-align: center;
+      transition: 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+    }
+
+    .action-card:hover {
+      transform: translateY(-4px);
+      background: #121b2f;
+      border-color: #2a6cbb;
+      box-shadow: 0 8px 22px rgba(0, 100, 255, 0.2);
+    }
+
+    .action-icon {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+    }
+
+    .action-card h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .action-card p {
+      font-size: 0.7rem;
+      color: #9aaecf;
+    }
+
+    .text-danger {
+      color: #ff6060;
+    }
+
+    .section-content {
+      display: none;
+    }
+
+    .section-content.active {
+      display: block;
+    }
+
+    .invoice-card {
+      background: linear-gradient(135deg, rgba(15, 25, 45, 0.9), rgba(10, 20, 35, 0.95));
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .invoice-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .invoice-title i {
+      font-size: 1.5rem;
+      color: #3c9eff;
+      background: rgba(60, 158, 255, 0.1);
+      padding: 10px;
+      border-radius: 14px;
+    }
+
+    .invoice-title div h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f0f3fa;
+    }
+
+    .invoice-title div small {
+      font-size: 0.7rem;
+      color: #7e8fb0;
+    }
+
+    .invoice-status {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .invoice-status.paid {
+      background: rgba(42, 255, 122, 0.15);
+      color: #2aff7a;
+      border: 1px solid rgba(42, 255, 122, 0.3);
+    }
+
+    .invoice-status.pending {
+      background: rgba(255, 204, 0, 0.15);
+      color: #ffcc00;
+      border: 1px solid rgba(255, 204, 0, 0.3);
+    }
+
+    .invoice-status.overdue {
+      background: rgba(255, 96, 96, 0.15);
+      color: #ff6060;
+      border: 1px solid rgba(255, 96, 96, 0.3);
+    }
+
+    .invoice-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .invoice-detail-item {
+      text-align: center;
+      background: rgba(10, 15, 26, 0.5);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+
+    .invoice-detail-item small {
+      font-size: 0.65rem;
+      color: #7e8fb0;
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .invoice-detail-item strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f0f3fa;
+    }
+
+    .invoice-detail-item .text-success {
+      color: #2aff7a;
+    }
+
+    .invoice-detail-item .text-warning {
+      color: #ffcc00;
+    }
+
+    .invoice-detail-item .text-danger {
+      color: #ff6060;
+    }
+
+    .invoice-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .invoice-action-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Inter', sans-serif;
+      border: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .invoice-action-btn.primary {
+      background: rgba(60, 158, 255, 0.15);
+      color: #3c9eff;
+      border: 1px solid rgba(60, 158, 255, 0.3);
+    }
+
+    .invoice-action-btn.primary:hover {
+      background: rgba(60, 158, 255, 0.25);
+    }
+
+    .invoice-action-btn.secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: #7e8fb0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .invoice-action-btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f0f3fa;
+    }
+
+    .invoice-action-btn.payment {
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(0, 100, 255, 0.3);
+    }
+
+    .invoice-action-btn.payment:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 100, 255, 0.4);
+    }
+
+    /* Admin Section */
+    .admin-section {
+      padding: 10px 0;
+    }
+
+    .admin-header-card {
+      background: linear-gradient(135deg, rgba(30, 10, 10, 0.9), rgba(20, 5, 5, 0.95));
+      border: 1px solid rgba(255, 69, 0, 0.4);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .admin-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #2d0000, #8B0000);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      font-size: 2.5rem;
+      color: #FFD700;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+    }
+
+    .admin-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .admin-subtitle {
+      font-size: 0.8rem;
+      color: #ff9999;
+    }
+
+    .admin-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .admin-stat-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 69, 0, 0.2);
+      border-radius: 20px;
+      padding: 12px 4px;
+      text-align: center;
+    }
+
+    .admin-stat-number {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .admin-stat-label {
+      font-size: 0.6rem;
+      color: #7e8fb0;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .admin-install-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 204, 0, 0.3);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .admin-install-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .admin-install-info {
+      flex: 1;
+    }
+
+    .admin-install-info h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f0f3fa;
+      margin-bottom: 2px;
+    }
+
+    .admin-install-info .vehicle-detail {
+      font-size: 0.75rem;
+      color: #7e8fb0;
+    }
+
+    .admin-install-info .client-detail {
+      font-size: 0.7rem;
+      color: #ff9999;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-install-status {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .admin-install-status.pending {
+      background: rgba(255, 204, 0, 0.15);
+      color: #ffcc00;
+      border: 1px solid rgba(255, 204, 0, 0.3);
+    }
+
+    .admin-install-status.confirmed {
+      background: rgba(42, 255, 122, 0.15);
+      color: #2aff7a;
+      border: 1px solid rgba(42, 255, 122, 0.3);
+    }
+
+    .admin-install-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .admin-action-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Inter', sans-serif;
+      border: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .admin-action-btn.confirm {
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 100, 255, 0.3);
+    }
+
+    .admin-action-btn.confirm:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 100, 255, 0.4);
+    }
+
+    .admin-action-btn.reschedule {
+      background: rgba(255, 204, 0, 0.15);
+      color: #ffcc00;
+      border: 1px solid rgba(255, 204, 0, 0.3);
+    }
+
+    .admin-action-btn.reschedule:hover {
+      background: rgba(255, 204, 0, 0.25);
+    }
+
+    .admin-action-btn.cancel {
+      background: rgba(255, 96, 96, 0.15);
+      color: #ff6060;
+      border: 1px solid rgba(255, 96, 96, 0.3);
+    }
+
+    .admin-action-btn.whatsapp {
+      background: rgba(37, 211, 102, 0.15);
+      color: #25D366;
+      border: 1px solid rgba(37, 211, 102, 0.3);
+    }
+
+    .admin-action-btn.whatsapp:hover {
+      background: rgba(37, 211, 102, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .admin-user-list-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 128, 255, 0.2);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .admin-user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 12px;
+    }
+
+    .admin-user-item:last-child {
+      border-bottom: none;
+    }
+
+    .admin-user-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .admin-user-info h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f0f3fa;
+    }
+
+    .admin-user-info small {
+      font-size: 0.7rem;
+      color: #7e8fb0;
+    }
+
+    .admin-user-vehicles {
+      font-size: 0.7rem;
+      color: #ffcc00;
+      margin-top: 2px;
+    }
+
+    .admin-user-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .admin-mini-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .admin-mini-btn.block {
+      background: rgba(255, 165, 0, 0.15);
+      color: #ffa500;
+      border: 1px solid rgba(255, 165, 0, 0.3);
+    }
+
+    .admin-mini-btn.block:hover {
+      background: rgba(255, 165, 0, 0.25);
+    }
+
+    .admin-mini-btn.unblock {
+      background: rgba(42, 255, 122, 0.15);
+      color: #2aff7a;
+      border: 1px solid rgba(42, 255, 122, 0.3);
+    }
+
+    .admin-mini-btn.unblock:hover {
+      background: rgba(42, 255, 122, 0.25);
+    }
+
+    .admin-mini-btn.delete {
+      background: rgba(255, 0, 0, 0.15);
+      color: #ff4040;
+      border: 1px solid rgba(255, 0, 0, 0.3);
+    }
+
+    .admin-mini-btn.delete:hover {
+      background: rgba(255, 0, 0, 0.25);
+    }
+
+    .overdue-invoice-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 96, 96, 0.4);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .overdue-invoice-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 96, 96, 0.15);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .overdue-invoice-item:last-child {
+      border-bottom: none;
+    }
+
+    .overdue-invoice-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .overdue-invoice-info h4 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f0f3fa;
+    }
+
+    .overdue-invoice-info small {
+      font-size: 0.65rem;
+      color: #ff9999;
+    }
+
+    .overdue-amount {
+      font-weight: 700;
+      color: #ff6060;
+      font-size: 0.85rem;
+    }
+
+    /* Profile Section */
+    .profile-section {
+      padding: 10px 0;
+    }
+
+    .profile-header-card {
+      background: linear-gradient(135deg, rgba(15, 25, 45, 0.9), rgba(10, 20, 35, 0.95));
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .profile-avatar-wrapper {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 16px;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a2a44, #0a1a3a);
+      border: 3px solid rgba(60, 158, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #7aa9ff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-edit-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 36px;
+      height: 36px;
+      background: #0a5cce;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid #0b0f1c;
+      color: #fff;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 100, 255, 0.4);
+    }
+
+    .avatar-edit-btn:hover {
+      background: #0066ff;
+      transform: scale(1.1);
+    }
+
+    .profile-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-cpf {
+      font-size: 0.8rem;
+      color: #7e8fb0;
+    }
+
+    .profile-info-card, .vehicle-edit-card, .admin-settings-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 128, 255, 0.2);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .profile-section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #639eff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-info-row, .admin-setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .profile-info-row:last-child, .admin-setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .profile-info-label, .admin-setting-label {
+      font-size: 0.8rem;
+      color: #7e8fb0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-info-label i, .admin-setting-label i {
+      font-size: 1rem;
+      color: #3c9eff;
+      width: 20px;
+      text-align: center;
+    }
+
+    .profile-info-value {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #f0f3fa;
+      text-align: right;
+    }
+
+    .profile-edit-btn {
+      background: rgba(60, 158, 255, 0.15);
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      color: #3c9eff;
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-edit-btn:hover {
+      background: rgba(60, 158, 255, 0.25);
+    }
+
+    .profile-save-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      border: none;
+      border-radius: 16px;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      transition: all 0.2s;
+    }
+
+    .profile-save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 100, 255, 0.3);
+    }
+
+    .profile-save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cancel-subscription-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 96, 96, 0.3);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .cancel-icon {
+      font-size: 3rem;
+      color: #ff6060;
+      margin-bottom: 12px;
+    }
+
+    .cancel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ff6060;
+      margin-bottom: 8px;
+    }
+
+    .cancel-desc {
+      font-size: 0.78rem;
+      color: #ff9999;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .cancel-btn {
+      width: 100%;
+      padding: 14px;
+      background: rgba(255, 60, 60, 0.2);
+      border: 1px solid rgba(255, 60, 60, 0.4);
+      border-radius: 16px;
+      color: #ff6060;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cancel-btn:hover {
+      background: rgba(255, 60, 60, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 0, 0, 0.3);
+    }
+
+    .cancel-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cancel-warning {
+      font-size: 0.65rem;
+      color: #7e8fb0;
+      margin-top: 10px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #0f1a2e;
+      border-radius: 28px;
+      padding: 28px;
+      max-width: 450px;
+      width: 100%;
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title i {
+      color: #ffcc00;
+    }
+
+    .modal-confirm {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-confirm-btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .modal-confirm-btn.cancel {
+      background: rgba(255, 255, 255, 0.05);
+      color: #7e8fb0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-confirm-btn.confirm {
+      background: rgba(255, 60, 60, 0.2);
+      color: #ff6060;
+      border: 1px solid rgba(255, 60, 60, 0.4);
+    }
+
+    .modal-confirm-btn.confirm:hover {
+      background: rgba(255, 60, 60, 0.35);
+    }
+
+    /* Vehicle list items */
+    .vehicle-list-item {
+      background: rgba(10, 15, 26, 0.5);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(66, 153, 225, 0.1);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .vehicle-list-item:hover {
+      border-color: rgba(60, 158, 255, 0.3);
+      background: rgba(15, 25, 45, 0.6);
+    }
+
+    .vehicle-list-item.active-vehicle {
+      border-color: #2aff7a;
+      background: rgba(42, 255, 122, 0.08);
+    }
+
+    .vehicle-list-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(60, 158, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #3c9eff;
+    }
+
+    .vehicle-list-info {
+      flex: 1;
+    }
+
+    .vehicle-list-info h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f0f3fa;
+    }
+
+    .vehicle-list-info small {
+      font-size: 0.7rem;
+      color: #7e8fb0;
+    }
+
+    .vehicle-list-badge {
+      font-size: 0.65rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .vehicle-list-badge.installed {
+      background: rgba(42, 255, 122, 0.15);
+      color: #2aff7a;
+    }
+
+    .vehicle-list-badge.pending-install {
+      background: rgba(255, 204, 0, 0.15);
+      color: #ffcc00;
+    }
+
+    .add-vehicle-btn {
+      width: 100%;
+      padding: 14px;
+      background: rgba(60, 158, 255, 0.1);
+      border: 1px dashed rgba(60, 158, 255, 0.3);
+      border-radius: 16px;
+      color: #3c9eff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .add-vehicle-btn:hover {
+      background: rgba(60, 158, 255, 0.2);
+      border-color: #3c9eff;
+    }
+
+    /* Tracking toggle button for clients */
+    .tracking-toggle-btn {
+      background: rgba(60, 158, 255, 0.15);
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      color: #3c9eff;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .tracking-toggle-btn:hover {
+      background: rgba(60, 158, 255, 0.25);
+    }
+
+    .tracking-toggle-btn.deactivate {
+      color: #ffa500;
+      border-color: rgba(255, 165, 0, 0.3);
+      background: rgba(255, 165, 0, 0.15);
+    }
+
+    .tracking-toggle-btn.deactivate:hover {
+      background: rgba(255, 165, 0, 0.25);
+    }
+
+    .tracking-toggle-btn.activate {
+      color: #2aff7a;
+      border-color: rgba(42, 255, 122, 0.3);
+      background: rgba(42, 255, 122, 0.15);
+    }
+
+    .tracking-toggle-btn.activate:hover {
+      background: rgba(42, 255, 122, 0.25);
+    }
+
+    /* WhatsApp button for vehicles */
+    .whatsapp-vehicle-btn {
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      color: #25D366;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .whatsapp-vehicle-btn:hover {
+      background: rgba(37, 211, 102, 0.25);
+      transform: scale(1.02);
+    }
+
+    /* Support Section */
+    .support-header-card {
+      background: linear-gradient(135deg, rgba(15, 25, 45, 0.9), rgba(10, 20, 35, 0.95));
+      border: 1px solid rgba(60, 158, 255, 0.3);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .support-icon {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #0a5cce, #0066ff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 2rem;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 100, 255, 0.3);
+    }
+
+    .support-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .support-subtitle {
+      font-size: 0.8rem;
+      color: #7e8fb0;
+      margin-bottom: 12px;
+    }
+
+    .support-hours-badge {
+      display: inline-block;
+      background: rgba(42, 255, 122, 0.15);
+      color: #2aff7a;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 1px solid rgba(42, 255, 122, 0.3);
+    }
+
+    .support-contact-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 128, 255, 0.2);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .support-contact-card:hover {
+      background: rgba(18, 28, 44, 0.85);
+      border-color: #3c9eff;
+      transform: translateY(-2px);
+    }
+
+    .support-contact-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .support-contact-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .support-contact-icon.whatsapp {
+      background: rgba(37, 211, 102, 0.15);
+      color: #25D366;
+    }
+
+    .support-contact-icon.phone {
+      background: rgba(60, 158, 255, 0.15);
+      color: #3c9eff;
+    }
+
+    .support-contact-icon.email {
+      background: rgba(255, 165, 0, 0.15);
+      color: #ffa500;
+    }
+
+    .support-contact-info {
+      flex: 1;
+    }
+
+    .support-contact-info h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f0f3fa;
+    }
+
+    .support-contact-info p {
+      font-size: 0.7rem;
+      color: #7e8fb0;
+    }
+
+    .support-contact-info .highlight {
+      color: #3c9eff;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .support-arrow {
+      color: #7e8fb0;
+      font-size: 0.9rem;
+    }
+
+    .support-info-card {
+      background: rgba(12, 18, 30, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 128, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .support-info-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #639eff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .support-faq-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+    }
+
+    .support-faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .support-faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #f0f3fa;
+    }
+
+    .support-faq-question i {
+      font-size: 0.8rem;
+      color: #7e8fb0;
+      transition: transform 0.3s;
+    }
+
+    .support-faq-item.open .support-faq-question i {
+      transform: rotate(180deg);
+    }
+
+    .support-faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-size: 0.8rem;
+      color: #7e8fb0;
+      padding: 0;
+    }
+
+    .support-faq-item.open .support-faq-answer {
+      max-height: 200px;
+      padding: 10px 0 0;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(18, 26, 40, 0.8);
+      border: 1px solid rgba(66, 153, 225, 0.3);
+      border-radius: 28px;
+      transition: 0.3s;
+    }
+
+    .toggle-slider:before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #3c9eff;
+      border-radius: 50%;
+      transition: 0.3s;
+      box-shadow: 0 0 8px rgba(60, 158, 255, 0.4);
+    }
+
+    input:checked + .toggle-slider {
+      background: rgba(10, 92, 206, 0.3);
+      border-color: #3c9eff;
+    }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(8, 12, 24, 0.92);
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 8px 22px;
+      border-top: 1px solid rgba(66, 153, 225, 0.2);
+      border-radius: 28px 28px 0 0;
+      z-index: 10;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #7c8db0;
+      transition: 0.2s;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .nav-item i {
+      font-size: 1.3rem;
+    }
+
+    .nav-item.active {
+      color: #3c9eff;
+      text-shadow: 0 0 6px #006eff40;
+    }
+
+    .nav-item.admin-nav {
+      color: #FFD700;
+    }
+
+    .nav-item.admin-nav.active {
+      color: #FFD700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+    }
+
+    .logout-btn {
+      background: rgba(255, 60, 60, 0.15);
+      border: 1px solid rgba(255, 60, 60, 0.3);
+      color: #ff6060;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 60, 60, 0.25);
+    }
+
+    .payment-methods {
+      display: flex;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .payment-method {
+      flex: 1;
+      padding: 10px;
+      background: rgba(18, 26, 40, 0.8);
+      border: 1px solid rgba(66, 153, 225, 0.2);
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.8rem;
+      color: #7e8fb0;
+    }
+
+    .payment-method.active {
+      border-color: #3c9eff;
+      background: rgba(60, 158, 255, 0.1);
+      color: #fff;
+    }
+
+    .payment-method i {
+      font-size: 1.2rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    #avatarFileInput {
+      display: none;
+    }
+
+    .ignition-alert {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: rgba(10, 15, 26, 0.95);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid rgba(42, 255, 122, 0.4);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      animation: slideDown 0.4s ease, fadeOut 0.5s 2.5s forwards;
+      max-width: 90vw;
+    }
+
+    .ignition-alert.off {
+      border-color: rgba(255, 96, 96, 0.4);
+    }
+
+    .ignition-alert-icon {
+      font-size: 1.8rem;
+    }
+
+    .ignition-alert-icon.on {
+      color: #2aff7a;
+      animation: pulseIcon 0.8s infinite;
+    }
+
+    .ignition-alert-icon.off {
+      color: #ff6060;
+    }
+
+    .ignition-alert-text h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f0f3fa;
+      margin-bottom: 2px;
+    }
+
+    .ignition-alert-text p {
+      font-size: 0.7rem;
+      color: #7e8fb0;
+    }
+
+    .ignition-alert.on .ignition-alert-text h4 {
+      color: #2aff7a;
+    }
+
+    .ignition-alert.off .ignition-alert-text h4 {
+      color: #ff6060;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateX(-50%) translateY(-60px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    }
+
+    @keyframes pulseIcon {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    @keyframes pulseCard {
+      0% { box-shadow: 0 0 0 0 rgba(255, 60, 60, 0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(255, 60, 60, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 60, 60, 0); }
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 20px 16px 100px;
+      }
+      .vehicle-name {
+        font-size: 1.5rem;
+      }
+      .invoice-details {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .vehicle-details-row {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .admin-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-container">
+      <!-- LOGO STORM RASTER PREMIUM -->
+      <div class="storm-logo">
+        <img src="logo-storm.png" alt="Storm Raster Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <div class="logo-fallback" style="display: none;">
+          <div class="storm-main">STORM</div>
+          <div class="raster-line">-RASTER-</div>
+          <div class="tracker-line"><span class="dot"></span> RASTREADOR AUTOMOTIVO <span class="dot"></span></div>
+        </div>
+      </div>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+        <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">
+          <i class="fas fa-user-plus"></i> Cadastrar
+        </button>
+      </div>
+      
+      <div class="login-card">
+        <div class="login-content" id="loginContent">
+          <div class="user-avatar" id="userAvatar">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          
+          <div class="welcome-text">
+            <h3>Acesse sua conta</h3>
+            <p>Digite seu CPF e PIN de 4 dígitos</p>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">CPF</label>
+            <input type="text" class="input-field" id="cpfInput" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+            <p class="error-message" id="cpfError">CPF inválido. Verifique e tente novamente.</p>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">PIN DE ACESSO</label>
+            <div class="pin-input-group">
+              <input type="password" maxlength="1" class="pin-input" id="pin1" inputmode="numeric" pattern="[0-9]">
+              <input type="password" maxlength="1" class="pin-input" id="pin2" inputmode="numeric" pattern="[0-9]">
+              <input type="password" maxlength="1" class="pin-input" id="pin3" inputmode="numeric" pattern="[0-9]">
+              <input type="password" maxlength="1" class="pin-input" id="pin4" inputmode="numeric" pattern="[0-9]">
+            </div>
+            <p class="error-message" id="pinError">PIN incorreto. Tente novamente.</p>
+          </div>
+
+          <div class="remember-row">
+            <label class="remember-check">
+              <input type="checkbox" id="rememberMe">
+              <span>Lembrar meus dados</span>
+            </label>
+            <span class="link-text" id="forgotPin">Esqueci meu PIN</span>
+          </div>
+
+          <p class="error-message" id="loginError">CPF não cadastrado no sistema.</p>
+
+          <button class="login-btn" id="loginBtn">
+            <i class="fas fa-sign-in-alt"></i>
+            Entrar
+          </button>
+
+          <div class="divider">OU</div>
+
+          <button class="biometric-btn" id="biometricBtn">
+            <i class="fas fa-fingerprint"></i>
+            Entrar com Biometria
+          </button>
+        </div>
+
+        <div class="register-content" id="registerContent">
+          <div class="welcome-text">
+            <h3>Ative seu Rastreador</h3>
+          </div>
+
+          <div class="plan-card">
+            <span class="plan-badge"><i class="fas fa-crown"></i> KIT COMPLETO</span>
+            <div class="plan-price">
+              <span>R$ 319<span>,00</span></span></div>
+              <h4>Mensal de 39,90</h4>
+            <h4>Primeiro mês <span style="color:#2aff7a;">Gratis!</span></h4>
+            <ul class="plan-features">
+              <li><i class="fas fa-check-circle"></i> Rastreador GPS</li>
+              <li><i class="fas fa-check-circle"></i> Instalação profissional</li>
+              <li><i class="fas fa-check-circle"></i> Bloqueio remoto do veículo</li>
+              <li><i class="fas fa-check-circle"></i>Suporte 24h</li>
+              <li><i class="fas fa-check-circle"></i> Primeiro mês de mensalidade GRÁTIS</li>
+              <li><i class="fas fa-check-circle"></i> Garantia de 12 meses no equipamento</li>
+            </ul>
+          </div>
+
+          <div class="payment-summary">
+            <div><span>Rastreador Storm Raster</span><span>R$ 319,00</span></div>
+            <div><span>Instalação</span><span><span style="color:#2aff7a;">GRÁTIS</span></span></div>
+            <div class="total"><span>TOTAL</span><span>R$ 319,00</span></div>
+            <div style="font-size:0.7rem; color:#ffcc00; margin-top: 8px; text-align:center;"><i class="fas fa-gift"></i> Inclui 1º mês de mensalidade grátis!</div>
+          </div>
+
+          <div class="input-group"><label class="input-label">NOME COMPLETO</label><input type="text" class="input-field" id="regName" placeholder="Seu nome completo"><p class="error-message" id="regNameError">Nome é obrigatório.</p></div>
+          <div class="input-group"><label class="input-label">CPF</label><input type="text" class="input-field" id="regCpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"><p class="error-message" id="regCpfError">CPF inválido.</p></div>
+          <div class="input-group"><label class="input-label">E-MAIL</label><input type="email" class="input-field" id="regEmail" placeholder="seu@email.com"><p class="error-message" id="regEmailError">E-mail inválido.</p></div>
+          <div class="input-group"><label class="input-label">TELEFONE</label><input type="tel" class="input-field" id="regPhone" placeholder="(11) 99999-9999" maxlength="15"></div>
+          <div class="input-group">
+            <label class="input-label">CRIE UM PIN DE 4 DÍGITOS</label>
+            <div class="pin-input-group">
+              <input type="password" maxlength="1" class="pin-input reg-pin" id="regPin1" inputmode="numeric" pattern="[0-9]">
+              <input type="password" maxlength="1" class="pin-input reg-pin" id="regPin2" inputmode="numeric" pattern="[0-9]">
+              <input type="password" maxlength="1" class="pin-input reg-pin" id="regPin3" inputmode="numeric" pattern="[0-9]">
+              <input type="password" maxlength="1" class="pin-input reg-pin" id="regPin4" inputmode="numeric" pattern="[0-9]">
+            </div>
+            <p class="error-message" id="regPinError">Defina um PIN de 4 dígitos.</p>
+          </div>
+
+          <label class="input-label" style="margin-top: 8px;">FORMA DE PAGAMENTO</label>
+          <div class="payment-methods" id="paymentMethods">
+            <div class="payment-method active" data-method="credit"><i class="far fa-credit-card"></i> Crédito</div>
+            <div class="payment-method" data-method="pix"><i class="fas fa-qrcode"></i> Pix</div>
+            <div class="payment-method" data-method="boleto"><i class="fas fa-barcode"></i> Boleto</div>
+          </div>
+
+          <p class="error-message" id="registerError">Erro ao cadastrar. Verifique os dados.</p>
+
+          <button class="login-btn" id="registerBtn">
+            <i class="fas fa-shopping-cart"></i> Comprar Kit completo R$ 319,00
+          </button>
+
+          <p style="text-align: center; margin-top: 16px; font-size: 0.7rem; color: #7e8fb0;">
+            Pagamento seguro via <strong>PagSeguro</strong><br>
+            Ao assinar, você concorda com os <span class="link-text">Termos de Uso</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA DE CADASTRO DO VEÍCULO ==================== -->
+  <div class="vehicle-register-screen" id="vehicleRegisterScreen">
+    <div class="vehicle-register-container">
+      <div class="vehicle-register-card">
+        <div class="storm-logo" style="margin-bottom: 20px;">
+          <img src="logo-storm.png" alt="Storm Raster Logo" style="width: 180px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+          <div class="logo-fallback" style="display: none;">
+            <div class="storm-main" style="font-size: 1.8rem;">STORM</div>
+            <div class="raster-line" style="font-size: 0.8rem;">-RASTER-</div>
+          </div>
+        </div>
+        <div class="welcome-text" style="margin-bottom: 20px;">
+          <h3>Cadastre seu Veículo</h3>
+          <p>Etapa <span id="currentStep">1</span> de 2</p>
+        </div>
+        <div class="step-indicator">
+          <div class="step-dot active" id="stepDot1"></div>
+          <div class="step-dot" id="stepDot2"></div>
+        </div>
+
+        <!-- Passo 1: Montadora/Modelo/Ano -->
+        <div class="step-content active" id="step1Content">
+          <div class="input-group">
+            <label class="input-label">MONTADORA</label>
+            <select class="input-field" id="vehicleBrand" style="appearance: none; cursor: pointer;">
+              <option value="">Selecione a montadora</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">MODELO</label>
+            <select class="input-field" id="vehicleModel" style="appearance: none; cursor: pointer;" disabled>
+              <option value="">Primeiro selecione a montadora</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">ANO</label>
+            <select class="input-field" id="vehicleYear" style="appearance: none; cursor: pointer;" disabled>
+              <option value="">Primeiro selecione o modelo</option>
+            </select>
+          </div>
+          <button class="login-btn" id="step1Next" disabled>Próximo <i class="fas fa-arrow-right"></i></button>
+        </div>
+
+        <!-- Passo 2: Placa e cor -->
+        <div class="step-content" id="step2Content">
+          <div class="input-group">
+            <label class="input-label">PLACA</label>
+            <input type="text" class="input-field" id="vehiclePlate" placeholder="Ex: DIV7J44" maxlength="7" style="text-transform: uppercase;">
+          </div>
+          <div class="input-group">
+            <label class="input-label">COR</label>
+            <select class="input-field" id="vehicleColor" style="appearance: none; cursor: pointer;">
+              <option value="">Selecione a cor</option>
+              <option>Prata</option><option>Preto</option><option>Branco</option><option>Vermelho</option><option>Azul</option><option>Cinza</option><option>Verde</option><option>Marrom</option><option>Bege</option><option>Amarelo</option><option>Laranja</option><option>Outra</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="invoice-action-btn secondary" id="step2Back" style="flex: 1;">Voltar</button>
+            <button class="login-btn" id="confirmVehicleBtn" style="flex: 2; margin-top: 0;">Finalizar Cadastro</button>
+          </div>
+          <p class="skip-link" style="margin-top: 12px; text-align: center;">
+            <span class="link-text" id="skipScheduleInfo">Agendamento será feito pelo WhatsApp 📱</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA PRINCIPAL ==================== -->
+  <div class="main-screen" id="mainScreen">
+    <div class="top-bar">
+      <div class="icon-btn" id="menuBtn"><i class="fas fa-bars"></i></div>
+      <div class="logo-area">
+        <div class="storm-logo" style="margin-bottom: 0;">
+          <img src="logo-storm.png" alt="Storm Raster Logo" style="width: 120px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+          <div class="logo-fallback" style="display: none;">
+            <div class="storm-main" style="font-size: 1.5rem;">STORM</div>
+            <div class="raster-line" style="font-size: 0.7rem;">-RASTER-</div>
+          </div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+    </div>
+
+    <div class="user-greeting" id="userGreeting">
+      <div class="user-info">
+        <i class="fas fa-user-circle"></i>
+        <span id="userNameDisplay">Usuário</span>
+        <span class="admin-badge" id="adminBadge" style="display:none;"><i class="fas fa-crown"></i> ADMIN</span>
+      </div>
+      <span style="font-size: 0.7rem; color: #7e8fb0;" id="userCpfDisplay"></span>
+    </div>
+
+    <!-- SEÇÃO HOME -->
+    <div class="section-content active" id="homeSection">
+      <div class="glass-card">
+        <div class="vehicle-header">
+          <span class="badge-car"><i class="fas fa-car-side"></i> MEU VEÍCULO</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="ignition-status on" id="ignitionStatusBadge">
+              <span class="ignition-dot"></span> Ignição Ligada
+            </span>
+            <span class="status-badge"><i class="fas fa-circle"></i> Online</span>
+          </div>
+        </div>
+        <div class="vehicle-name" id="vehicleNameDisplay">Polo Hatch 1.6</div>
+        <div class="vehicle-details-row">
+          <div class="vehicle-detail-item"><small>Modelo</small><strong id="vehicleBrandDisplay">Volkswagen</strong></div>
+          <div class="vehicle-detail-item"><small>Ano</small><strong id="vehicleYearDisplay">2002/2003</strong></div>
+          <div class="vehicle-detail-item"><small>Placa</small><span class="plate-text" id="vehiclePlateDisplay">DIV7J44</span></div>
+        </div>
+      </div>
+
+      <div class="map-container"><div id="interactiveMap"></div></div>
+
+      <div class="location-info">
+        <div class="address-box">
+          <small><i class="fas fa-map-marker-alt"></i> LOCALIZAÇÃO ATUAL</small>
+          <h3>Travessa Silvio Fernandes, 14</h3>
+          <p>Imirim, São Paulo - SP, CEP 02467-100</p>
+        </div>
+        <div class="live-tag"><i class="fas fa-satellite-dish"></i> AO VIVO</div>
+      </div>
+
+      <div class="actions-grid">
+        <div class="action-card" id="blockBtn"><div class="action-icon"><i class="fas fa-lock"></i></div><h4>Bloquear Veículo</h4><p>Ign. / Trava motor</p></div>
+        <div class="action-card" id="theftBtn"><div class="action-icon"><i class="fas fa-bolt"></i></div><h4 class="text-danger">Modo Roubo</h4><p>Rastreamento extremo</p></div>
+        <div class="action-card" id="sirenBtn"><div class="action-icon"><i class="fas fa-bell"></i></div><h4>Disparar Sirene</h4><p>Alerta sonoro</p></div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO FATURA -->
+    <div class="section-content" id="invoiceSection">
+      <div class="invoice-card">
+        <div class="invoice-header">
+          <div class="invoice-title"><i class="fas fa-file-invoice-dollar"></i><div><h4>Fatura Atual</h4><small>Plano Premium</small></div></div>
+          <span class="invoice-status paid" id="invoiceStatus"><i class="fas fa-check-circle"></i> Pago</span>
+        </div>
+        <div class="invoice-details">
+          <div class="invoice-detail-item"><small>VALOR</small><strong>R$ 39,90</strong></div>
+          <div class="invoice-detail-item"><small>VENCIMENTO</small><strong id="dueDate">15/06/2026</strong></div>
+          <div class="invoice-detail-item"><small>STATUS</small><strong class="text-success" id="paymentStatus">Pago</strong></div>
+        </div>
+        <div class="invoice-actions">
+          <button class="invoice-action-btn payment" id="payMonthlyBtn">
+            <i class="fas fa-credit-card"></i> Pagar Mensalidade R$ 39,90
+          </button>
+          <button class="invoice-action-btn secondary" id="viewHistoryBtn"><i class="fas fa-history"></i> Histórico</button>
+        </div>
+      </div>
+      <div class="invoice-card" style="opacity: 0.7;">
+        <div class="invoice-header">
+          <div class="invoice-title"><i class="fas fa-file-invoice"></i><div><h4>Fatura Anterior</h4><small>Plano Premium</small></div></div>
+          <span class="invoice-status paid"><i class="fas fa-check-circle"></i> Pago</span>
+        </div>
+        <div class="invoice-details">
+          <div class="invoice-detail-item"><small>VALOR</small><strong>R$ 39,90</strong></div>
+          <div class="invoice-detail-item"><small>VENCIMENTO</small><strong>15/05/2026</strong></div>
+          <div class="invoice-detail-item"><small>STATUS</small><strong class="text-success">Pago</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO SUPORTE -->
+    <div class="section-content" id="supportSection">
+      <div class="support-section">
+        <div class="support-header-card">
+          <div class="support-icon"><i class="fas fa-headset"></i></div>
+          <div class="support-title">Central de Suporte</div>
+          <div class="support-subtitle">Estamos aqui para ajudar você</div>
+          <div class="support-hours-badge"><i class="fas fa-clock"></i> Atendimento 24 horas</div>
+        </div>
+        <div class="support-contact-card" onclick="openWhatsApp()">
+          <div class="support-contact-row">
+            <div class="support-contact-icon whatsapp"><i class="fab fa-whatsapp"></i></div>
+            <div class="support-contact-info"><h4>WhatsApp</h4><p>Fale com um técnico agora</p><span class="highlight">(11) 95460-4532</span></div>
+            <i class="fas fa-chevron-right support-arrow"></i>
+          </div>
+        </div>
+        <div class="support-contact-card" onclick="callPhone()">
+          <div class="support-contact-row">
+            <div class="support-contact-icon phone"><i class="fas fa-phone-alt"></i></div>
+            <div class="support-contact-info"><h4>Telefone</h4><p>Ligação direta com suporte</p><span class="highlight">(11) 95460-4532</span></div>
+            <i class="fas fa-chevron-right support-arrow"></i>
+          </div>
+        </div>
+        <div class="support-contact-card" onclick="sendEmail()">
+          <div class="support-contact-row">
+            <div class="support-contact-icon email"><i class="fas fa-envelope"></i></div>
+            <div class="support-contact-info"><h4>E-mail</h4><p>Envie sua dúvida ou solicitação</p><span class="highlight">suporte@stormraster.com.br</span></div>
+            <i class="fas fa-chevron-right support-arrow"></i>
+          </div>
+        </div>
+        <div class="support-info-card">
+          <div class="support-info-title"><i class="fas fa-question-circle"></i> DÚVIDAS FREQUENTES</div>
+          <div class="support-faq-item" onclick="toggleFAQ(this)"><div class="support-faq-question"><span>Como funciona o pagamento da mensalidade?</span><i class="fas fa-chevron-down"></i></div><div class="support-faq-answer">A mensalidade de R$ 39,90 garante o funcionamento do rastreador com dados ilimitados. Você pode pagar na seção "Fatura" do aplicativo ou pelo link enviado por e-mail.</div></div>
+          <div class="support-faq-item" onclick="toggleFAQ(this)"><div class="support-faq-question"><span>Como ativar o modo roubo?</span><i class="fas fa-chevron-down"></i></div><div class="support-faq-answer">Na tela inicial, clique no botão "Modo Roubo". O veículo entrará em modo de rastreamento extremo com alertas em tempo real para a central de monitoramento.</div></div>
+          <div class="support-faq-item" onclick="toggleFAQ(this)"><div class="support-faq-question"><span>Como bloquear meu veículo remotamente?</span><i class="fas fa-chevron-down"></i></div><div class="support-faq-answer">Na tela inicial, clique em "Bloquear Veículo". O sistema enviará um comando de bloqueio para a central do veículo, desativando a ignição.</div></div>
+          <div class="support-faq-item" onclick="toggleFAQ(this)"><div class="support-faq-question"><span>Como atualizar os dados do veículo?</span><i class="fas fa-chevron-down"></i></div><div class="support-faq-answer">Acesse a seção "Perfil" no menu inferior, role até "Dados do Veículo" e clique em "Editar". Faça as alterações e salve.</div></div>
+          <div class="support-faq-item" onclick="toggleFAQ(this)"><div class="support-faq-question"><span>Como funciona a garantia de 7 dias?</span><i class="fas fa-chevron-down"></i></div><div class="support-faq-answer">Você tem 7 dias para testar o sistema Storm Raster. Se não ficar satisfeito, devolvemos 100% do valor pago. Entre em contato pelo WhatsApp para solicitar.</div></div>
+          <div class="support-faq-item" onclick="toggleFAQ(this)"><div class="support-faq-question"><span>O sistema funciona em qualquer lugar?</span><i class="fas fa-chevron-down"></i></div><div class="support-faq-answer">Sim! O rastreador utiliza cobertura nacional via satélite e redes móveis. Funciona em todo o território brasileiro, incluindo áreas rurais.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO PERFIL -->
+    <div class="section-content" id="profileSection">
+      <div class="profile-section">
+        <div class="profile-header-card">
+          <div class="profile-avatar-wrapper">
+            <div class="profile-avatar" id="profileAvatar"><i class="fas fa-user"></i></div>
+            <div class="avatar-edit-btn" id="avatarEditBtn" title="Alterar foto de perfil"><i class="fas fa-camera"></i></div>
+            <input type="file" id="avatarFileInput" accept="image/*">
+          </div>
+          <div class="profile-name" id="profileName">Daniel Marioti</div>
+          <div class="profile-cpf" id="profileCpf">CPF: 390.674.358-64</div>
+        </div>
+
+        <!-- Dados pessoais -->
+        <div class="profile-info-card">
+          <div class="profile-section-title"><i class="fas fa-id-card"></i> DADOS PESSOAIS<button class="profile-edit-btn" id="editPersonalDataBtn" style="margin-left: auto;"><i class="fas fa-pen"></i> Editar</button></div>
+          <div id="personalDataDisplay">
+            <div class="profile-info-row"><span class="profile-info-label"><i class="fas fa-user"></i> Nome</span><span class="profile-info-value" id="displayName">Daniel Marioti</span></div>
+            <div class="profile-info-row"><span class="profile-info-label"><i class="fas fa-envelope"></i> E-mail</span><span class="profile-info-value" id="displayEmail">daniel@email.com</span></div>
+            <div class="profile-info-row"><span class="profile-info-label"><i class="fas fa-phone"></i> Telefone</span><span class="profile-info-value" id="displayPhone">(11) 99999-9999</span></div>
+            <div class="profile-info-row"><span class="profile-info-label"><i class="fas fa-calendar"></i> Membro desde</span><span class="profile-info-value">15/05/2026</span></div>
+          </div>
+          <div id="personalDataForm" style="display: none;">
+            <div class="input-group"><label class="input-label">NOME COMPLETO</label><input type="text" class="input-field" id="editName" placeholder="Seu nome completo"></div>
+            <div class="input-group"><label class="input-label">E-MAIL</label><input type="email" class="input-field" id="editEmail" placeholder="seu@email.com"></div>
+            <div class="input-group"><label class="input-label">TELEFONE</label><input type="tel" class="input-field" id="editPhone" placeholder="(11) 99999-9999" maxlength="15"></div>
+            <div class="input-group">
+              <label class="input-label">NOVO PIN (4 DÍGITOS)</label>
+              <div class="pin-input-group">
+                <input type="password" maxlength="1" class="pin-input edit-pin" id="editPin1" inputmode="numeric" pattern="[0-9]">
+                <input type="password" maxlength="1" class="pin-input edit-pin" id="editPin2" inputmode="numeric" pattern="[0-9]">
+                <input type="password" maxlength="1" class="pin-input edit-pin" id="editPin3" inputmode="numeric" pattern="[0-9]">
+                <input type="password" maxlength="1" class="pin-input edit-pin" id="editPin4" inputmode="numeric" pattern="[0-9]">
+              </div>
+              <p style="font-size: 0.7rem; color: #7e8fb0; margin-top: 6px;">Deixe em branco para manter o PIN atual</p>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+              <button class="invoice-action-btn secondary" id="cancelPersonalEdit" style="flex: 1;">Cancelar</button>
+              <button class="profile-save-btn" id="savePersonalData" style="flex: 1; margin-top: 0;"><i class="fas fa-save"></i> Salvar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meus Veículos -->
+        <div class="vehicle-edit-card">
+          <div class="profile-section-title"><i class="fas fa-car"></i> MEUS VEÍCULOS<button class="profile-edit-btn" id="addVehicleBtn" style="margin-left: auto;"><i class="fas fa-plus"></i> Adicionar</button></div>
+          <div id="vehiclesList"></div>
+          <button class="add-vehicle-btn" id="addVehicleBtn2">
+            <i class="fas fa-plus-circle"></i> Adicionar novo veículo
+          </button>
+        </div>
+
+        <!-- Cancelar Assinatura -->
+        <div class="cancel-subscription-card" id="cancelSubscriptionCard">
+          <button class="cancel-btn" id="cancelSubscriptionBtn">
+            <i class="fas fa-ban"></i> Cancelar Assinatura e Excluir Conta
+          </button>
+          <p class="cancel-warning">Esta ação não pode ser desfeita. Todos os dados serão perdidos.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO ADMIN (visível apenas para administradores) -->
+    <div class="section-content" id="adminSection">
+      <div class="admin-section">
+        <div class="admin-header-card">
+          <div class="admin-icon"><i class="fas fa-shield-haltered"></i></div>
+          <div class="admin-title">PAINEL ADMINISTRATIVO</div>
+          <div class="admin-subtitle">Gerenciamento de Instalações e Usuários</div>
+        </div>
+
+        <div class="admin-stats-row">
+          <div class="admin-stat-card">
+            <div class="admin-stat-number" id="adminPendingInstalls">0</div>
+            <div class="admin-stat-label">Pendentes</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-number" id="adminTotalVehicles">0</div>
+            <div class="admin-stat-label">Veículos</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-number" id="adminTotalUsers">0</div>
+            <div class="admin-stat-label">Usuários</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-number" id="adminOverdueInvoices" style="background: linear-gradient(135deg, #ff4040, #ff6060); -webkit-background-clip: text; background-clip: text;">0</div>
+            <div class="admin-stat-label" style="color: #ff6060;">Atrasados</div>
+          </div>
+        </div>
+
+        <!-- Faturas Atrasadas -->
+        <div class="overdue-invoice-card" id="overdueInvoiceCard">
+          <div class="profile-section-title" style="color: #ff6060;"><i class="fas fa-exclamation-circle"></i> FATURAS ATRASADAS</div>
+          <div id="adminOverdueList">
+            <p style="font-size: 0.8rem; color: #7e8fb0; text-align: center;">Nenhuma fatura atrasada.</p>
+          </div>
+        </div>
+
+        <!-- Instalações Pendentes -->
+        <div class="vehicle-edit-card" style="border-color: rgba(255,204,0,0.3);">
+          <div class="profile-section-title" style="color: #ffcc00;"><i class="fas fa-tools"></i> INSTALAÇÕES PENDENTES</div>
+          <div id="adminPendingList">
+            <p style="font-size: 0.8rem; color: #7e8fb0; text-align: center;">Nenhuma instalação pendente.</p>
+          </div>
+        </div>
+
+        <!-- Veículos Instalados -->
+        <div class="vehicle-edit-card" style="border-color: rgba(42,255,122,0.3);">
+          <div class="profile-section-title" style="color: #2aff7a;"><i class="fas fa-check-circle"></i> VEÍCULOS COM RASTREAMENTO ATIVO</div>
+          <div id="adminInstalledList">
+            <p style="font-size: 0.8rem; color: #7e8fb0; text-align: center;">Nenhum veículo instalado.</p>
+          </div>
+        </div>
+
+        <!-- Lista de Usuários -->
+        <div class="admin-user-list-card">
+          <div class="profile-section-title"><i class="fas fa-users"></i> USUÁRIOS CADASTRADOS</div>
+          <div id="adminUsersList">
+            <p style="font-size: 0.8rem; color: #7e8fb0; text-align: center;">Carregando...</p>
+          </div>
+        </div>
+
+        <!-- Configurações do Admin -->
+        <div class="admin-settings-card">
+          <div class="profile-section-title"><i class="fas fa-cog"></i> CONFIGURAÇÕES DO SISTEMA</div>
+          <div class="admin-setting-row">
+            <span class="admin-setting-label"><i class="fas fa-satellite-dish"></i> Rastreamento Global</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="globalTrackingToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="admin-setting-row">
+            <span class="admin-setting-label"><i class="fas fa-bell"></i> Alertas de Instalação</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="installAlertsToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="admin-setting-row">
+            <span class="admin-setting-label"><i class="fas fa-shield-alt"></i> Modo Segurança Reforçada</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="securityModeToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="admin-setting-row">
+            <span class="admin-setting-label"><i class="fas fa-envelope"></i> Notificações por E-mail</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="emailNotificationsToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom navigation -->
+    <div class="bottom-nav" id="bottomNav">
+      <div class="nav-item active" data-section="home"><i class="fas fa-home"></i><span>Início</span></div>
+      <div class="nav-item" data-section="invoice"><i class="fas fa-file-invoice-dollar"></i><span>Fatura</span></div>
+      <div class="nav-item" data-section="support"><i class="fas fa-headset"></i><span>Suporte</span></div>
+      <div class="nav-item" data-section="profile"><i class="fas fa-user-circle"></i><span>Perfil</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ==================== LINKS DE PAGAMENTO ====================
+    const PAYMENT_CADASTRO_URL = "https://pag.ae/81Q6DjX2P";
+    const PAYMENT_MENSALIDADE_URL = "https://pag.ae/81Q6FjNnN";
+    const WHATSAPP_SUPPORT_NUMBER = "5511954604532";
+    const WHATSAPP_MESSAGE = "Olá! Gostaria de agendar a instalação do meu rastreador Storm Raster.";
+
+    // ==================== BANCO DE MONTADORAS E MODELOS ====================
+    const CAR_DATABASE = {
+      'Volkswagen': {
+        models: {
+          'Polo': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Gol': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022'],
+          'Golf': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Voyage': ['2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022'],
+          'Saveiro': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'T-Cross': ['2019','2020','2021','2022','2023','2024'],
+          'Nivus': ['2020','2021','2022','2023','2024'],
+          'Taos': ['2021','2022','2023','2024'],
+          'Jetta': ['2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Passat': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Amarok': ['2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Virtus': ['2018','2019','2020','2021','2022','2023','2024'],
+          'Tiguan': ['2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Chevrolet': {
+        models: {
+          'Onix': ['2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Prisma': ['2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Cruze': ['2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023'],
+          'Tracker': ['2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Spin': ['2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'S10': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Celta': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015'],
+          'Cobalt': ['2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Montana': ['2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Fiat': {
+        models: {
+          'Mobi': ['2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Argo': ['2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Cronos': ['2018','2019','2020','2021','2022','2023','2024'],
+          'Strada': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Toro': ['2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Pulse': ['2021','2022','2023','2024'],
+          'Fastback': ['2022','2023','2024'],
+          'Uno': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021'],
+          'Palio': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021']
+        }
+      },
+      'Ford': {
+        models: {
+          'Ka': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021'],
+          'EcoSport': ['2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021'],
+          'Ranger': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Fiesta': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019'],
+          'Focus': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019'],
+          'Territory': ['2021','2022','2023','2024'],
+          'Bronco': ['2021','2022','2023','2024'],
+          'Maverick': ['2022','2023','2024']
+        }
+      },
+      'Toyota': {
+        models: {
+          'Corolla': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Hilux': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'SW4': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Yaris': ['2018','2019','2020','2021','2022','2023','2024'],
+          'Corolla Cross': ['2021','2022','2023','2024']
+        }
+      },
+      'Honda': {
+        models: {
+          'Civic': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Fit': ['2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021'],
+          'HR-V': ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'City': ['2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'CR-V': ['2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Hyundai': {
+        models: {
+          'HB20': ['2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Creta': ['2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Tucson': ['2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Renault': {
+        models: {
+          'Kwid': ['2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Sandero': ['2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Duster': ['2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Logan': ['2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Nissan': {
+        models: {
+          'Kicks': ['2017','2018','2019','2020','2021','2022','2023','2024'],
+          'March': ['2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Versa': ['2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Frontier': ['2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Jeep': {
+        models: {
+          'Renegade': ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Compass': ['2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Commander': ['2021','2022','2023','2024']
+        }
+      },
+      'Peugeot': {
+        models: {
+          '208': ['2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          '2008': ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          '3008': ['2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Citroën': {
+        models: {
+          'C3': ['2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'C4 Cactus': ['2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Mitsubishi': {
+        models: {
+          'L200 Triton': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Pajero': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'BMW': {
+        models: {
+          'Série 1': ['2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Série 3': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'X1': ['2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'X3': ['2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'X5': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Mercedes-Benz': {
+        models: {
+          'Classe A': ['2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Classe C': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      },
+      'Audi': {
+        models: {
+          'A3': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'A4': ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Q3': ['2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+          'Q5': ['2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024']
+        }
+      }
+    };
+
+    // ==================== ADMIN MASTER ====================
+    const ADMIN_CPF = '00000000000';
+    const ADMIN_PIN = '0000';
+
+    // ==================== ESTADO GLOBAL ====================
+    let USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+    let currentUser = null;
+    let isNewUser = false;
+    let ignitionOn = true;
+    let currentMap = null;
+
+    // ==================== HELPERS LOCAL STORAGE ====================
+    function ensureAdminExists() {
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const adminIndex = USERS_DATABASE.findIndex(u => u.cpf === ADMIN_CPF);
+      
+      const adminUser = {
+        cpf: ADMIN_CPF, pin: ADMIN_PIN, name: 'Administrador Master',
+        email: 'admin@stormraster.com.br', phone: '(11) 90000-0000',
+        memberSince: '01/01/2024', profileImage: null, isAdmin: true, blocked: false,
+        vehicles: [], activeVehicleId: null,
+        invoice: { status: 'paid', amount: '0,00', dueDate: '—', paymentMethod: 'admin', lastPayment: '—' },
+        schedules: []
+      };
+
+      if (adminIndex >= 0) {
+        if (!USERS_DATABASE[adminIndex].isAdmin) {
+          USERS_DATABASE[adminIndex] = { ...USERS_DATABASE[adminIndex], ...adminUser, isAdmin: true };
+        }
+      } else {
+        USERS_DATABASE.unshift(adminUser);
+      }
+      saveUsersDB();
+    }
+
+    if (USERS_DATABASE.length === 0) {
+      USERS_DATABASE = [{
+        cpf: ADMIN_CPF, pin: ADMIN_PIN, name: 'Administrador Master',
+        email: 'admin@stormraster.com.br', phone: '(11) 90000-0000',
+        memberSince: '01/01/2024', profileImage: null, isAdmin: true, blocked: false,
+        vehicles: [], activeVehicleId: null,
+        invoice: { status: 'paid', amount: '0,00', dueDate: '—', paymentMethod: 'admin', lastPayment: '—' },
+        schedules: []
+      }, {
+        cpf: '39067435864', pin: '1234', name: 'Daniel Marioti',
+        email: 'daniel@email.com', phone: '(11) 99999-9999',
+        memberSince: '15/05/2026', profileImage: null, isAdmin: false, blocked: false,
+        vehicles: [{
+          id: 'v1', model: 'Polo', brand: 'Volkswagen', year: '2002',
+          plate: 'DIV7J44', color: 'Prata', installed: true,
+          installDate: '15/05/2026', trackingActive: true, trackerId: 'STORM-001-ALPHA'
+        }],
+        activeVehicleId: 'v1',
+        invoice: { status: 'paid', amount: '39,90', dueDate: '15/06/2026', paymentMethod: 'credit', lastPayment: '15/05/2026' },
+        schedules: []
+      }, {
+        cpf: '12345678909', pin: '5678', name: 'Usuário Teste',
+        email: 'teste@email.com', phone: '(11) 98888-7777',
+        memberSince: '01/03/2026', profileImage: null, isAdmin: false, blocked: false,
+        vehicles: [],
+        activeVehicleId: null,
+        invoice: { status: 'overdue', amount: '39,90', dueDate: '15/05/2026', paymentMethod: 'boleto', lastPayment: null },
+        schedules: []
+      }];
+      localStorage.setItem('storm_users_db', JSON.stringify(USERS_DATABASE));
+    }
+
+    function saveUsersDB() {
+      localStorage.setItem('storm_users_db', JSON.stringify(USERS_DATABASE));
+    }
+
+    function getSavedLogin() {
+      try { return JSON.parse(localStorage.getItem('storm_saved_login') || 'null'); } catch { return null; }
+    }
+
+    function setSavedLogin(cpf, pin, profileImage) {
+      localStorage.setItem('storm_saved_login', JSON.stringify({ cpf, pin, profileImage }));
+    }
+
+    function clearSavedLogin() {
+      localStorage.removeItem('storm_saved_login');
+    }
+
+    // ==================== UTILITÁRIOS ====================
+    function formatCPF(value) {
+      const numbers = value.replace(/\D/g, '').slice(0, 11);
+      if (numbers.length <= 3) return numbers;
+      if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+      if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+      return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9)}`;
+    }
+
+    function formatPhone(value) {
+      let n = value.replace(/\D/g, '').slice(0, 11);
+      if (n.length <= 2) return n ? `(${n}` : '';
+      if (n.length <= 7) return `(${n.slice(0,2)}) ${n.slice(2)}`;
+      return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+    }
+
+    function validateCPF(cpf) {
+      const n = cpf.replace(/\D/g, '');
+      if (n === ADMIN_CPF) return true;
+      if (n.length !== 11 || /^(\d)\1{10}$/.test(n)) return false;
+      let s = 0;
+      for (let i = 0; i < 9; i++) s += parseInt(n.charAt(i)) * (10 - i);
+      let r = (s * 10) % 11;
+      if (r === 10) r = 0;
+      if (r !== parseInt(n.charAt(9))) return false;
+      s = 0;
+      for (let i = 0; i < 10; i++) s += parseInt(n.charAt(i)) * (11 - i);
+      r = (s * 10) % 11;
+      if (r === 10) r = 0;
+      return r === parseInt(n.charAt(10));
+    }
+
+    function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+    // ==================== WHATSAPP ====================
+    function openWhatsAppForSchedule(vehicleInfo) {
+      let message = WHATSAPP_MESSAGE;
+      if (vehicleInfo) {
+        message = `Olá! Gostaria de agendar a instalação do meu rastreador Storm Raster.\n\n🚗 Veículo: ${vehicleInfo.model} ${vehicleInfo.brand} (${vehicleInfo.year})\n🔢 Placa: ${vehicleInfo.plate}\n🎨 Cor: ${vehicleInfo.color}`;
+        if (currentUser) {
+          message += `\n\n👤 Cliente: ${currentUser.name}\n📞 Telefone: ${currentUser.phone || 'Não informado'}`;
+        }
+      }
+      const url = `https://wa.me/${WHATSAPP_SUPPORT_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+      showToast('📱 Abrindo WhatsApp para agendamento...', 'info');
+    }
+
+    function openWhatsAppSupport() {
+      const url = `https://wa.me/${WHATSAPP_SUPPORT_NUMBER}?text=${encodeURIComponent('Olá! Preciso de suporte para meu rastreador Storm Raster.')}`;
+      window.open(url, '_blank');
+      showToast('📱 Abrindo WhatsApp...', 'info');
+    }
+
+    // ==================== PAGAMENTOS ====================
+    function redirectToCadastroPayment() {
+      window.open(PAYMENT_CADASTRO_URL, '_blank');
+      showToast('🔗 Redirecionando para pagamento do Kit...', 'info');
+    }
+
+    function redirectToMensalidadePayment() {
+      window.open(PAYMENT_MENSALIDADE_URL, '_blank');
+      showToast('🔗 Redirecionando para pagamento da mensalidade R$ 39,90...', 'info');
+    }
+
+    // ==================== TOAST ====================
+    function showToast(msg, type = 'info') {
+      const existing = document.querySelector('.toast-msg');
+      if (existing) existing.remove();
+      const t = document.createElement('div');
+      t.className = 'toast-msg';
+      t.style.cssText = `position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:40px;font-size:0.85rem;font-weight:500;backdrop-filter:blur(12px);background:#0f172ae6;color:#fff;border:1px solid ${type==='danger'?'#ff6060':type==='warning'?'#ffa500':type==='success'?'#2aff7a':type==='admin'?'#FFD700':'#3c9eff'};z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,0.3);font-family:Inter,sans-serif;transition:opacity 0.3s ease;white-space:nowrap;`;
+      t.innerText = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2500);
+    }
+
+    // ==================== ALERTA DE IGNIÇÃO ====================
+    function showIgnitionAlert(state) {
+      const existing = document.querySelector('.ignition-alert');
+      if (existing) existing.remove();
+
+      const alert = document.createElement('div');
+      alert.className = 'ignition-alert ' + (state ? 'on' : 'off');
+      alert.innerHTML = `
+        <div class="ignition-alert-icon ${state ? 'on' : 'off'}">
+          <i class="fas fa-${state ? 'key' : 'power-off'}"></i>
+        </div>
+        <div class="ignition-alert-text">
+          <h4>${state ? 'Ignição Ligada!' : 'Ignição Desligada!'}</h4>
+          <p>${state ? 'Veículo em funcionamento' : 'Motor desligado'}</p>
+        </div>
+      `;
+      document.body.appendChild(alert);
+
+      setTimeout(() => {
+        if (alert.parentNode) {
+          alert.style.opacity = '0';
+          setTimeout(() => alert.remove(), 300);
+        }
+      }, 3000);
+    }
+
+    function toggleIgnition() {
+      ignitionOn = !ignitionOn;
+      const badge = document.getElementById('ignitionStatusBadge');
+      
+      if (ignitionOn) {
+        badge.className = 'ignition-status on';
+        badge.innerHTML = '<span class="ignition-dot"></span> Ignição Ligada';
+      } else {
+        badge.className = 'ignition-status off';
+        badge.innerHTML = '<span class="ignition-dot"></span> Ignição Desligada';
+      }
+      
+      showIgnitionAlert(ignitionOn);
+      showToast(ignitionOn ? '🟢 Ignição ligada!' : '🔴 Ignição desligada!', ignitionOn ? 'success' : 'danger');
+    }
+
+    function updateIgnitionBadge() {
+      const badge = document.getElementById('ignitionStatusBadge');
+      if (ignitionOn) {
+        badge.className = 'ignition-status on';
+        badge.innerHTML = '<span class="ignition-dot"></span> Ignição Ligada';
+      } else {
+        badge.className = 'ignition-status off';
+        badge.innerHTML = '<span class="ignition-dot"></span> Ignição Desligada';
+      }
+    }
+
+    // ==================== DOM ELEMENTS ====================
+    const loginScreen = document.getElementById('loginScreen');
+    const mainScreen = document.getElementById('mainScreen');
+    const vehicleRegisterScreen = document.getElementById('vehicleRegisterScreen');
+    const cpfInput = document.getElementById('cpfInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const biometricBtn = document.getElementById('biometricBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userAvatar = document.getElementById('userAvatar');
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const userCpfDisplay = document.getElementById('userCpfDisplay');
+    const adminBadge = document.getElementById('adminBadge');
+    const registerBtn = document.getElementById('registerBtn');
+    const loginContent = document.getElementById('loginContent');
+    const registerContent = document.getElementById('registerContent');
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const rememberMe = document.getElementById('rememberMe');
+    const pinInputs = [document.getElementById('pin1'), document.getElementById('pin2'), document.getElementById('pin3'), document.getElementById('pin4')];
+    const regPinInputs = [document.getElementById('regPin1'), document.getElementById('regPin2'), document.getElementById('regPin3'), document.getElementById('regPin4')];
+    const cpfError = document.getElementById('cpfError');
+    const pinError = document.getElementById('pinError');
+    const loginError = document.getElementById('loginError');
+
+    // Máscaras
+    cpfInput.addEventListener('input', (e) => { e.target.value = formatCPF(e.target.value); hideAllErrors(); });
+    document.getElementById('regCpf').addEventListener('input', (e) => { e.target.value = formatCPF(e.target.value); });
+    document.getElementById('regPhone').addEventListener('input', (e) => { e.target.value = formatPhone(e.target.value); });
+    
+    function hideAllErrors() { cpfError.classList.remove('show'); pinError.classList.remove('show'); loginError.classList.remove('show'); }
+
+    // ==================== TABS ====================
+    window.switchAuthTab = function(tab) {
+      if (tab === 'login') {
+        loginTab.classList.add('active'); registerTab.classList.remove('active');
+        loginContent.classList.remove('hidden'); registerContent.classList.remove('active'); hideAllErrors();
+      } else {
+        registerTab.classList.add('active'); loginTab.classList.remove('active');
+        loginContent.classList.add('hidden'); registerContent.classList.add('active');
+        document.querySelectorAll('#registerContent .error-message').forEach(el => el.classList.remove('show'));
+      }
+    };
+
+    // ==================== PIN INPUTS ====================
+    function setupPinInputs(arr, errorEl) {
+      arr.forEach((input, i) => {
+        input.addEventListener('input', (e) => {
+          const v = e.target.value.replace(/[^0-9]/g, ''); e.target.value = v.slice(0, 1);
+          if (v) { input.classList.add('filled'); if (i < arr.length - 1) arr[i + 1].focus(); }
+          else input.classList.remove('filled');
+          if (errorEl) errorEl.classList.remove('show');
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !e.target.value && i > 0) { arr[i - 1].focus(); arr[i - 1].classList.remove('filled'); }
+          if (e.key === 'ArrowRight' && i < arr.length - 1) arr[i + 1].focus();
+          if (e.key === 'ArrowLeft' && i > 0) arr[i - 1].focus();
+        });
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const data = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 4);
+          data.split('').forEach((c, j) => { if (arr[j]) { arr[j].value = c; arr[j].classList.add('filled'); } });
+          arr[Math.min(data.length - 1, 3)].focus();
+        });
+      });
+    }
+    setupPinInputs(pinInputs, pinError);
+    setupPinInputs(regPinInputs, document.getElementById('regPinError'));
+
+    function getPinValue(arr = pinInputs) { return arr.map(i => i.value).join(''); }
+    function clearPinInputs(arr = pinInputs) { arr.forEach(i => { i.value = ''; i.classList.remove('filled'); }); if (arr.length > 0) arr[0].focus(); }
+
+    // ==================== PAYMENT METHOD ====================
+    document.querySelectorAll('.payment-method').forEach(m => m.addEventListener('click', () => {
+      document.querySelectorAll('.payment-method').forEach(x => x.classList.remove('active'));
+      m.classList.add('active');
+    }));
+
+    // ==================== LOGIN ====================
+    loginBtn.addEventListener('click', performLogin);
+    pinInputs[3].addEventListener('input', () => { if (cpfInput.value.trim() && getPinValue().length === 4) setTimeout(performLogin, 200); });
+
+    function performLogin() {
+      hideAllErrors();
+      const cpf = cpfInput.value.trim(), pin = getPinValue(), cpfN = cpf.replace(/\D/g, '');
+      if (!validateCPF(cpf)) { cpfError.classList.add('show'); cpfInput.focus(); showToast('CPF inválido.', 'danger'); return; }
+      if (pin.length < 4) { pinError.textContent = 'Digite o PIN.'; pinError.classList.add('show'); return; }
+      
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      ensureAdminExists();
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      
+      const user = USERS_DATABASE.find(u => u.cpf === cpfN);
+      
+      if (!user) { loginError.classList.add('show'); showToast('CPF não cadastrado.', 'danger'); return; }
+      if (user.blocked) { pinError.textContent = 'Usuário bloqueado. Contate o suporte.'; pinError.classList.add('show'); showToast('Conta bloqueada!', 'danger'); return; }
+      if (user.pin !== pin) {
+        pinError.textContent = 'Senha incorreta.'; pinError.classList.add('show'); clearPinInputs(); showToast('Senha incorreta.', 'danger');
+        return;
+      }
+
+      if (rememberMe.checked) {
+        setSavedLogin(cpfN, pin, user.profileImage);
+      } else {
+        clearSavedLogin();
+      }
+
+      isNewUser = !user.vehicles || user.vehicles.length === 0;
+      if (user.isAdmin) isNewUser = false;
+      authenticateUser(user);
+    }
+
+    // ==================== CADASTRO ====================
+    registerBtn.addEventListener('click', performRegister);
+    function performRegister() {
+      document.querySelectorAll('#registerContent .error-message').forEach(el => el.classList.remove('show'));
+      const name = document.getElementById('regName').value.trim(), cpf = document.getElementById('regCpf').value.trim();
+      const email = document.getElementById('regEmail').value.trim(), phone = document.getElementById('regPhone').value.trim();
+      const pin = getPinValue(regPinInputs), cpfN = cpf.replace(/\D/g, '');
+      let err = false;
+      if (!name || name.length < 3) { document.getElementById('regNameError').classList.add('show'); err = true; }
+      if (!validateCPF(cpf)) { document.getElementById('regCpfError').classList.add('show'); err = true; }
+      if (!validateEmail(email)) { document.getElementById('regEmailError').classList.add('show'); err = true; }
+      if (pin.length < 4) { document.getElementById('regPinError').classList.add('show'); err = true; }
+      
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      if (USERS_DATABASE.find(u => u.cpf === cpfN)) { document.getElementById('regCpfError').textContent = 'CPF já cadastrado.'; document.getElementById('regCpfError').classList.add('show'); err = true; }
+      if (err) { showToast('Verifique os campos.', 'danger'); return; }
+      
+      const pm = document.querySelector('.payment-method.active').dataset.method;
+      
+      redirectToCadastroPayment();
+      
+      const newUser = {
+        cpf: cpfN, pin, name, email, phone, memberSince: new Date().toLocaleDateString('pt-BR'),
+        profileImage: null, paymentMethod: pm, vehicles: [], activeVehicleId: null, isAdmin: false, blocked: false,
+        invoice: { status: 'pending', amount: '39,90', dueDate: getNextMonthDate(), paymentMethod: pm, lastPayment: null },
+        schedules: []
+      };
+      
+      USERS_DATABASE.push(newUser);
+      saveUsersDB();
+      
+      showToast('✅ Cadastro realizado!', 'success');
+      setTimeout(() => {
+        showToast('💳 Após o pagamento, seu kit será enviado!', 'success');
+        document.getElementById('regName').value = ''; document.getElementById('regCpf').value = ''; document.getElementById('regEmail').value = ''; document.getElementById('regPhone').value = '';
+        clearPinInputs(regPinInputs); switchAuthTab('login'); cpfInput.value = formatCPF(cpfN);
+        setTimeout(() => showToast('Faça login com CPF e PIN!', 'info'), 1500);
+      }, 1000);
+    }
+    
+    function getNextMonthDate() {
+      const d = new Date();
+      d.setMonth(d.getMonth() + 1);
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    function authenticateUser(user) {
+      currentUser = user;
+      sessionStorage.setItem('storm_authenticated', 'true');
+      sessionStorage.setItem('storm_user_cpf', user.cpf);
+      isNewUser = !user.vehicles || user.vehicles.length === 0;
+      if (user.isAdmin) isNewUser = false;
+      
+      if (isNewUser) {
+        showVehicleRegisterScreen();
+      } else {
+        showMainScreen(user);
+      }
+    }
+
+    // ==================== ADMIN FUNCTIONS ====================
+    function isCurrentUserAdmin() {
+      return currentUser && currentUser.isAdmin === true;
+    }
+
+    function getOverdueInvoices() {
+      return USERS_DATABASE.filter(u => !u.isAdmin && u.invoice && u.invoice.status === 'overdue');
+    }
+
+    function getPendingInstallations() {
+      const allSchedules = [];
+      USERS_DATABASE.forEach(user => {
+        if (user.vehicles) {
+          user.vehicles.forEach(v => {
+            if (!v.installed && !allSchedules.find(s => s.vehicleId === v.id)) {
+              allSchedules.push({ id: 'pending_' + v.id, vehicleId: v.id, vehicleName: `${v.model} (${v.plate})`, date: 'Não agendado', period: '—', address: '—', status: 'pending', service: 'Instalação Rastreador + Bloqueador', clientName: user.name, clientCpf: user.cpf, clientPhone: user.phone, vehicle: v });
+            }
+          });
+        }
+      });
+      return allSchedules;
+    }
+
+    function getInstalledVehicles() {
+      const installed = [];
+      USERS_DATABASE.forEach(user => {
+        if (user.vehicles) {
+          user.vehicles.forEach(v => {
+            if (v.installed) installed.push({ ...v, clientName: user.name, clientCpf: user.cpf });
+          });
+        }
+      });
+      return installed;
+    }
+
+    function confirmInstallation(schedule) {
+      if (!isCurrentUserAdmin()) return;
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const userIndex = USERS_DATABASE.findIndex(u => u.cpf === schedule.clientCpf);
+      if (userIndex >= 0) {
+        const user = USERS_DATABASE[userIndex];
+        const vehicleIndex = (user.vehicles || []).findIndex(v => v.id === schedule.vehicleId);
+        if (vehicleIndex >= 0) {
+          user.vehicles[vehicleIndex].installed = true;
+          user.vehicles[vehicleIndex].installDate = new Date().toLocaleDateString('pt-BR');
+          user.vehicles[vehicleIndex].trackingActive = true;
+          user.vehicles[vehicleIndex].trackerId = 'STORM-' + String(Math.floor(Math.random() * 9000) + 1000) + '-' + ['ALPHA','BETA','GAMMA','DELTA'][Math.floor(Math.random()*4)];
+        }
+        USERS_DATABASE[userIndex] = user;
+        saveUsersDB();
+      }
+      if (currentUser && currentUser.cpf === schedule.clientCpf) currentUser = USERS_DATABASE[userIndex];
+      renderAdminPanel();
+      showToast('✅ Instalação confirmada! Rastreamento ativado.', 'success');
+    }
+
+    function toggleTracking(vehicleId, clientCpf, activate) {
+      if (!isCurrentUserAdmin()) return;
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const userIndex = USERS_DATABASE.findIndex(u => u.cpf === clientCpf);
+      if (userIndex >= 0) {
+        const vehicleIndex = (USERS_DATABASE[userIndex].vehicles || []).findIndex(v => v.id === vehicleId);
+        if (vehicleIndex >= 0) {
+          USERS_DATABASE[userIndex].vehicles[vehicleIndex].trackingActive = activate;
+          saveUsersDB();
+        }
+      }
+      renderAdminPanel();
+      showToast(activate ? '🟢 Rastreamento ativado!' : '🔴 Rastreamento pausado.', activate ? 'success' : 'warning');
+    }
+
+    // Cliente desativa/ativa rastreamento do próprio veículo
+    function clientToggleTracking(vehicleId) {
+      if (!currentUser || currentUser.isAdmin) return;
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const userIndex = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf);
+      if (userIndex >= 0) {
+        const vehicleIndex = (USERS_DATABASE[userIndex].vehicles || []).findIndex(v => v.id === vehicleId);
+        if (vehicleIndex >= 0) {
+          const v = USERS_DATABASE[userIndex].vehicles[vehicleIndex];
+          if (!v.installed) { showToast('Veículo ainda não instalado.', 'warning'); return; }
+          
+          if (v.trackingActive) {
+            const ov = document.createElement('div'); ov.className = 'modal-overlay';
+            ov.innerHTML = `
+              <div class="modal-content">
+                <div class="modal-title"><i class="fas fa-exclamation-triangle" style="color:#ffa500;"></i> Desativar Rastreamento</div>
+                <p style="font-size:0.85rem;color:#f0f3fa;margin-bottom:8px;">Tem certeza que deseja <strong>desativar</strong> o rastreamento do veículo <strong>${v.model} (${v.plate})</strong>?</p>
+                <p style="font-size:0.75rem;color:#ffa500;">⚠️ Você não poderá localizar o veículo enquanto o rastreamento estiver desativado.</p>
+                <div class="modal-confirm">
+                  <button class="modal-confirm-btn cancel" id="cancelTrackingOff">Cancelar</button>
+                  <button class="modal-confirm-btn confirm" id="confirmTrackingOff"><i class="fas fa-power-off"></i> Desativar</button>
+                </div>
+              </div>`;
+            document.body.appendChild(ov);
+            document.getElementById('cancelTrackingOff').onclick = () => ov.remove();
+            document.getElementById('confirmTrackingOff').onclick = () => {
+              USERS_DATABASE[userIndex].vehicles[vehicleIndex].trackingActive = false;
+              currentUser = USERS_DATABASE[userIndex];
+              saveUsersDB();
+              ov.remove();
+              renderVehicleList();
+              if (currentUser.activeVehicleId === vehicleId) updateVehicleDisplays(v);
+              showToast('🔴 Rastreamento desativado!', 'warning');
+            };
+            ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+          } else {
+            USERS_DATABASE[userIndex].vehicles[vehicleIndex].trackingActive = true;
+            currentUser = USERS_DATABASE[userIndex];
+            saveUsersDB();
+            renderVehicleList();
+            if (currentUser.activeVehicleId === vehicleId) updateVehicleDisplays(v);
+            showToast('🟢 Rastreamento ativado!', 'success');
+          }
+        }
+      }
+    }
+
+    function blockUser(cpf) {
+      if (!isCurrentUserAdmin()) return;
+      if (cpf === ADMIN_CPF) { showToast('Não é possível bloquear o admin master.', 'warning'); return; }
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const idx = USERS_DATABASE.findIndex(u => u.cpf === cpf);
+      if (idx >= 0) {
+        USERS_DATABASE[idx].blocked = !USERS_DATABASE[idx].blocked;
+        saveUsersDB();
+        const status = USERS_DATABASE[idx].blocked ? 'bloqueado' : 'desbloqueado';
+        showToast(`Usuário ${status}!`, USERS_DATABASE[idx].blocked ? 'warning' : 'success');
+        renderAdminPanel();
+      }
+    }
+
+    function deleteUser(cpf) {
+      if (!isCurrentUserAdmin()) return;
+      if (cpf === ADMIN_CPF) { showToast('Não é possível excluir o admin master.', 'warning'); return; }
+      
+      const ov = document.createElement('div'); ov.className = 'modal-overlay';
+      ov.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-title"><i class="fas fa-exclamation-triangle" style="color:#ff6060;"></i> Confirmar Exclusão</div>
+          <p style="font-size:0.85rem;color:#f0f3fa;margin-bottom:8px;">Tem certeza que deseja excluir permanentemente este usuário?</p>
+          <p style="font-size:0.75rem;color:#ff6060;">Todos os dados, veículos e agendamentos serão removidos. Esta ação não pode ser desfeita.</p>
+          <div class="modal-confirm">
+            <button class="modal-confirm-btn cancel" id="cancelDelete">Cancelar</button>
+            <button class="modal-confirm-btn confirm" id="confirmDelete"><i class="fas fa-trash"></i> Excluir</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      document.getElementById('cancelDelete').onclick = () => ov.remove();
+      document.getElementById('confirmDelete').onclick = () => {
+        USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+        USERS_DATABASE = USERS_DATABASE.filter(u => u.cpf !== cpf);
+        saveUsersDB();
+        if (currentUser && currentUser.cpf === cpf) {
+          sessionStorage.removeItem('storm_authenticated');
+          sessionStorage.removeItem('storm_user_cpf');
+          currentUser = null;
+          mainScreen.classList.remove('active');
+          loginScreen.classList.remove('hidden');
+        }
+        ov.remove();
+        renderAdminPanel();
+        showToast('🗑️ Usuário excluído!', 'danger');
+      };
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    }
+
+    function renderAdminPanel() {
+      if (!isCurrentUserAdmin()) return;
+      const pending = getPendingInstallations();
+      const installed = getInstalledVehicles();
+      const allUsers = USERS_DATABASE.filter(u => !u.isAdmin);
+      const overdueInvoices = getOverdueInvoices();
+      
+      document.getElementById('adminPendingInstalls').textContent = pending.length;
+      document.getElementById('adminTotalVehicles').textContent = installed.length;
+      document.getElementById('adminTotalUsers').textContent = allUsers.length;
+      document.getElementById('adminOverdueInvoices').textContent = overdueInvoices.length;
+
+      const overdueList = document.getElementById('adminOverdueList');
+      if (overdueInvoices.length === 0) {
+        overdueList.innerHTML = '<p style="font-size:0.8rem;color:#7e8fb0;text-align:center;">Nenhuma fatura atrasada.</p>';
+      } else {
+        overdueList.innerHTML = '';
+        overdueInvoices.forEach(u => {
+          const div = document.createElement('div');
+          div.className = 'overdue-invoice-item';
+          div.innerHTML = `
+            <div class="overdue-invoice-info">
+              <h4>${u.name}</h4>
+              <small>CPF: ${formatCPF(u.cpf)} • Venc: ${u.invoice.dueDate}</small>
+            </div>
+            <span class="overdue-amount">R$ ${u.invoice.amount}</span>
+            <div class="admin-user-actions">
+              <button class="admin-mini-btn block" data-cpf="${u.cpf}" title="Bloquear usuário"><i class="fas fa-ban"></i></button>
+              <button class="admin-mini-btn delete" data-cpf="${u.cpf}" title="Excluir usuário"><i class="fas fa-trash"></i></button>
+            </div>`;
+          overdueList.appendChild(div);
+        });
+        overdueList.querySelectorAll('.admin-mini-btn.block').forEach(b => {
+          b.onclick = function(e) { e.stopPropagation(); blockUser(this.dataset.cpf); };
+        });
+        overdueList.querySelectorAll('.admin-mini-btn.delete').forEach(b => {
+          b.onclick = function(e) { e.stopPropagation(); deleteUser(this.dataset.cpf); };
+        });
+      }
+      
+      const pendingList = document.getElementById('adminPendingList');
+      if (pending.length === 0) {
+        pendingList.innerHTML = '<p style="font-size:0.8rem;color:#7e8fb0;text-align:center;">Nenhuma instalação pendente.</p>';
+      } else {
+        pendingList.innerHTML = '';
+        pending.forEach(s => {
+          const v = s.vehicle;
+          const div = document.createElement('div');
+          div.className = 'admin-install-card';
+          div.innerHTML = `
+            <div class="admin-install-header"><div class="admin-install-info"><h4>${v.model} ${v.brand} - ${v.plate}</h4><div class="vehicle-detail">${v.year} • ${v.color || 'N/D'}</div><div class="client-detail"><i class="fas fa-user"></i> ${s.clientName}<span style="margin-left:8px;">CPF: ${formatCPF(s.clientCpf)}</span></div></div><span class="admin-install-status pending"><i class="fas fa-clock"></i> Pendente</span></div>
+            <div class="admin-install-actions">
+              <button class="admin-action-btn confirm" data-sid="${s.id}" data-cpf="${s.clientCpf}" data-vid="${s.vehicleId}"><i class="fas fa-check-circle"></i> Confirmar</button>
+              <button class="admin-action-btn whatsapp" data-vid="${s.vehicleId}" data-cpf="${s.clientCpf}" data-vehicle='${JSON.stringify(v).replace(/'/g, "\\'")}'><i class="fab fa-whatsapp"></i> WhatsApp</button>
+            </div>`;
+          div.querySelector('.confirm').addEventListener('click', function() { confirmInstallation({ id: this.dataset.sid, clientCpf: this.dataset.cpf, vehicleId: this.dataset.vid }); });
+          div.querySelector('.whatsapp').addEventListener('click', function() {
+            const vehicleData = JSON.parse(this.dataset.vehicle);
+            openWhatsAppForSchedule(vehicleData);
+          });
+          pendingList.appendChild(div);
+        });
+      }
+      
+      const installedList = document.getElementById('adminInstalledList');
+      if (installed.length === 0) {
+        installedList.innerHTML = '<p style="font-size:0.8rem;color:#7e8fb0;text-align:center;">Nenhum veículo instalado.</p>';
+      } else {
+        installedList.innerHTML = '';
+        installed.forEach(v => {
+          const div = document.createElement('div');
+          div.style.cssText = 'background:rgba(10,15,26,0.5);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid rgba(42,255,122,0.2);';
+          div.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:0.85rem;color:#f0f3fa;">${v.model} ${v.brand} - ${v.plate}</strong><div style="font-size:0.7rem;color:#7e8fb0;">Cliente: ${v.clientName}</div><div style="font-size:0.7rem;color:#2aff7a;">ID: ${v.trackerId || 'STORM-XXXX'}</div></div><div style="text-align:right;"><span style="font-size:0.7rem;padding:4px 10px;border-radius:12px;background:rgba(42,255,122,0.15);color:#2aff7a;font-weight:600;">${v.trackingActive !== false ? 'Ativo' : 'Pausado'}</span><br><span style="font-size:0.65rem;color:#7e8fb0;">${v.installDate || 'N/D'}</span></div></div>
+            <div style="display:flex;gap:8px;margin-top:10px;"><button class="admin-action-btn ${v.trackingActive !== false ? 'cancel' : 'confirm'}" style="flex:1;padding:8px;font-size:0.7rem;" data-vid="${v.id}" data-cpf="${v.clientCpf}" data-action="${v.trackingActive !== false ? 'deactivate' : 'activate'}"><i class="fas fa-${v.trackingActive !== false ? 'pause' : 'play'}"></i> ${v.trackingActive !== false ? 'Pausar' : 'Ativar'}</button></div>`;
+          div.querySelector('button').addEventListener('click', function() { toggleTracking(this.dataset.vid, this.dataset.cpf, this.dataset.action === 'activate'); });
+          installedList.appendChild(div);
+        });
+      }
+      
+      const usersList = document.getElementById('adminUsersList');
+      if (allUsers.length === 0) {
+        usersList.innerHTML = '<p style="font-size:0.8rem;color:#7e8fb0;text-align:center;">Nenhum usuário cadastrado.</p>';
+      } else {
+        usersList.innerHTML = '';
+        allUsers.forEach(u => {
+          const vc = (u.vehicles || []).length, ic = (u.vehicles || []).filter(v => v.installed).length;
+          const div = document.createElement('div');
+          div.className = 'admin-user-item';
+          div.innerHTML = `
+            <div class="admin-user-info">
+              <h4>${u.name} ${u.blocked ? '<span style="color:#ffa500;font-size:0.65rem;">(BLOQUEADO)</span>' : ''}</h4>
+              <small>CPF: ${formatCPF(u.cpf)} • ${u.email}</small>
+              <div class="admin-user-vehicles"><i class="fas fa-car"></i> ${ic}/${vc} instalados • <span style="color:${u.invoice.status==='overdue'?'#ff6060':u.invoice.status==='pending'?'#ffcc00':'#2aff7a'}">${u.invoice.status==='overdue'?'Atrasado':u.invoice.status==='pending'?'Pendente':'Em dia'}</span></div>
+            </div>
+            <div class="admin-user-actions">
+              <button class="admin-mini-btn ${u.blocked ? 'unblock' : 'block'}" data-cpf="${u.cpf}" title="${u.blocked ? 'Desbloquear' : 'Bloquear'}"><i class="fas fa-${u.blocked ? 'check' : 'ban'}"></i></button>
+              <button class="admin-mini-btn delete" data-cpf="${u.cpf}" title="Excluir"><i class="fas fa-trash"></i></button>
+            </div>`;
+          usersList.appendChild(div);
+        });
+        usersList.querySelectorAll('.admin-mini-btn.block, .admin-mini-btn.unblock').forEach(b => {
+          b.onclick = function(e) { e.stopPropagation(); blockUser(this.dataset.cpf); };
+        });
+        usersList.querySelectorAll('.admin-mini-btn.delete').forEach(b => {
+          b.onclick = function(e) { e.stopPropagation(); deleteUser(this.dataset.cpf); };
+        });
+      }
+    }
+
+    // ==================== CANCELAR ASSINATURA (USUÁRIO) ====================
+    function cancelUserSubscription() {
+      if (!currentUser || currentUser.isAdmin) { showToast('Admins não podem cancelar.', 'warning'); return; }
+      
+      const ov = document.createElement('div'); ov.className = 'modal-overlay';
+      ov.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-title"><i class="fas fa-exclamation-triangle" style="color:#ff6060;"></i> Cancelar Assinatura</div>
+          <p style="font-size:0.85rem;color:#f0f3fa;margin-bottom:8px;">Tem certeza que deseja cancelar sua assinatura e excluir sua conta?</p>
+          <p style="font-size:0.75rem;color:#ff9999;margin-bottom:8px;">Você perderá acesso a:</p>
+          <ul style="font-size:0.7rem;color:#ff6060;padding-left:20px;margin-bottom:12px;">
+            <li>Rastreamento GPS em tempo real</li>
+            <li>Bloqueio remoto do veículo</li>
+            <li>Modo antirroubo</li>
+            <li>Histórico de rotas</li>
+            <li>Suporte 24h</li>
+          </ul>
+          <p style="font-size:0.7rem;color:#7e8fb0;">Seus dados serão permanentemente removidos em até 30 dias.</p>
+          <div class="modal-confirm">
+            <button class="modal-confirm-btn cancel" id="cancelSubCancel">Voltar</button>
+            <button class="modal-confirm-btn confirm" id="confirmSubCancel"><i class="fas fa-trash"></i> Confirmar Cancelamento</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      document.getElementById('cancelSubCancel').onclick = () => ov.remove();
+      document.getElementById('confirmSubCancel').onclick = () => {
+        const cpf = currentUser.cpf;
+        USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+        USERS_DATABASE = USERS_DATABASE.filter(u => u.cpf !== cpf);
+        saveUsersDB();
+        sessionStorage.removeItem('storm_authenticated');
+        sessionStorage.removeItem('storm_user_cpf');
+        currentUser = null;
+        ov.remove();
+        mainScreen.classList.remove('active');
+        loginScreen.classList.remove('hidden');
+        cpfInput.value = ''; clearPinInputs(); hideAllErrors();
+        userAvatar.classList.remove('logged-in', 'admin-avatar'); userAvatar.innerHTML = '<i class="fas fa-user-shield"></i>';
+        adminBadge.style.display = 'none';
+        if (currentMap) { currentMap.remove(); currentMap = null; }
+        showToast('🗑️ Assinatura cancelada. Conta excluída.', 'danger');
+      };
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    }
+
+    // ==================== VEÍCULO REGISTER (APENAS 2 ETAPAS) ====================
+    function showVehicleRegisterScreen() {
+      loginScreen.classList.add('hidden');
+      mainScreen.classList.remove('active');
+      vehicleRegisterScreen.classList.add('active');
+      vehicleRegisterScreen.classList.remove('hidden');
+      
+      document.getElementById('step1Content').classList.add('active');
+      document.getElementById('step2Content').classList.remove('active');
+      document.getElementById('stepDot1').classList.add('active');
+      document.getElementById('stepDot2').classList.remove('active', 'completed');
+      document.getElementById('currentStep').textContent = '1';
+      
+      populateBrandSelect();
+      document.getElementById('vehicleModel').innerHTML = '<option value="">Primeiro selecione a montadora</option>';
+      document.getElementById('vehicleModel').disabled = true;
+      document.getElementById('vehicleYear').innerHTML = '<option value="">Primeiro selecione o modelo</option>';
+      document.getElementById('vehicleYear').disabled = true;
+      document.getElementById('step1Next').disabled = true;
+      document.getElementById('vehiclePlate').value = '';
+      document.getElementById('vehicleColor').value = '';
+      
+      showToast('Vamos cadastrar seu veículo! 🚗', 'info');
+    }
+
+    function populateBrandSelect() {
+      const select = document.getElementById('vehicleBrand');
+      select.innerHTML = '<option value="">Selecione a montadora</option>';
+      Object.keys(CAR_DATABASE).sort().forEach(brand => { select.innerHTML += `<option value="${brand}">${brand}</option>`; });
+    }
+
+    document.getElementById('vehicleBrand').addEventListener('change', function() {
+      const ms = document.getElementById('vehicleModel'), ys = document.getElementById('vehicleYear');
+      ms.innerHTML = '<option value="">Selecione o modelo</option>'; ys.innerHTML = '<option value="">Primeiro selecione o modelo</option>'; ys.disabled = true;
+      if (this.value && CAR_DATABASE[this.value]) { ms.disabled = false; Object.keys(CAR_DATABASE[this.value].models).sort().forEach(m => ms.innerHTML += `<option value="${m}">${m}</option>`); } else ms.disabled = true;
+      document.getElementById('step1Next').disabled = true;
+    });
+
+    document.getElementById('vehicleModel').addEventListener('change', function() {
+      const b = document.getElementById('vehicleBrand').value, ys = document.getElementById('vehicleYear');
+      ys.innerHTML = '<option value="">Selecione o ano</option>';
+      if (b && this.value && CAR_DATABASE[b]?.models[this.value]) { ys.disabled = false; CAR_DATABASE[b].models[this.value].sort().reverse().forEach(y => ys.innerHTML += `<option value="${y}">${y}</option>`); } else ys.disabled = true;
+      document.getElementById('step1Next').disabled = true;
+    });
+
+    document.getElementById('vehicleYear').addEventListener('change', function() { document.getElementById('step1Next').disabled = !this.value; });
+
+    document.getElementById('step1Next').addEventListener('click', () => {
+      if (!document.getElementById('vehicleBrand').value || !document.getElementById('vehicleModel').value || !document.getElementById('vehicleYear').value) { showToast('Selecione todos.', 'warning'); return; }
+      document.getElementById('step1Content').classList.remove('active'); document.getElementById('step2Content').classList.add('active');
+      document.getElementById('stepDot1').classList.remove('active'); document.getElementById('stepDot1').classList.add('completed');
+      document.getElementById('stepDot2').classList.add('active'); document.getElementById('currentStep').textContent = '2';
+    });
+
+    document.getElementById('step2Back').addEventListener('click', () => {
+      document.getElementById('step2Content').classList.remove('active'); document.getElementById('step1Content').classList.add('active');
+      document.getElementById('stepDot2').classList.remove('active'); document.getElementById('stepDot1').classList.add('active'); document.getElementById('stepDot1').classList.remove('completed');
+      document.getElementById('currentStep').textContent = '1';
+    });
+
+    document.getElementById('confirmVehicleBtn').addEventListener('click', () => {
+      const brand = document.getElementById('vehicleBrand').value, model = document.getElementById('vehicleModel').value;
+      const year = document.getElementById('vehicleYear').value, plate = document.getElementById('vehiclePlate').value.trim().toUpperCase();
+      const color = document.getElementById('vehicleColor').value;
+      if (!currentUser) { showToast('Erro.', 'danger'); return; }
+      if (!plate || plate.length < 7) { showToast('Placa inválida.', 'warning'); return; }
+      if (!color) { showToast('Selecione a cor.', 'warning'); return; }
+      
+      const nv = { id: 'v' + Date.now(), model, brand, year, plate, color, installed: false, installDate: null, trackingActive: false, trackerId: null };
+      if (!currentUser.vehicles) currentUser.vehicles = [];
+      currentUser.vehicles.push(nv);
+      if (!currentUser.activeVehicleId) currentUser.activeVehicleId = nv.id;
+      
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const idx = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf);
+      if (idx >= 0) { USERS_DATABASE[idx] = currentUser; } else { USERS_DATABASE.push(currentUser); }
+      saveUsersDB();
+      
+      // Exibir botão WhatsApp para agendamento
+      const shouldOpenWhatsApp = confirm('Veículo cadastrado! Deseja agendar a instalação agora pelo WhatsApp?');
+      if (shouldOpenWhatsApp) {
+        openWhatsAppForSchedule(nv);
+      }
+      
+      vehicleRegisterScreen.classList.remove('active'); vehicleRegisterScreen.classList.add('hidden');
+      showMainScreen(currentUser);
+    });
+
+    document.getElementById('skipScheduleInfo').addEventListener('click', () => {
+      showToast('📱 Entre em contato pelo WhatsApp para agendar sua instalação.', 'info');
+    });
+
+    // ==================== SUPORTE ====================
+    window.openWhatsApp = function() { openWhatsAppSupport(); };
+    window.callPhone = function() { showToast('📞 Ligando...', 'info'); setTimeout(() => window.open('tel:+5511954604532', '_blank'), 500); };
+    window.sendEmail = function() { showToast('📧 Abrindo e-mail...', 'info'); setTimeout(() => window.open('mailto:suporte@stormraster.com.br', '_blank'), 500); };
+    window.toggleFAQ = function(item) {
+      const io = item.classList.contains('open');
+      document.querySelectorAll('.support-faq-item').forEach(el => el.classList.remove('open'));
+      if (!io) item.classList.add('open');
+    };
+
+    // ==================== BIOMETRIA ====================
+    biometricBtn.addEventListener('click', async () => {
+      hideAllErrors();
+      const cpf = cpfInput.value.trim(), cpfN = cpf.replace(/\D/g, '');
+      if (!validateCPF(cpf)) { cpfError.classList.add('show'); showToast('CPF inválido.', 'warning'); return; }
+      USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+      const user = USERS_DATABASE.find(u => u.cpf === cpfN);
+      if (!user) { loginError.classList.add('show'); showToast('CPF não cadastrado.', 'danger'); return; }
+      if (user.blocked) { showToast('Conta bloqueada!', 'danger'); return; }
+      biometricBtn.disabled = true; biometricBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+      try {
+        if (window.PublicKeyCredential) {
+          const c = new Uint8Array(32); crypto.getRandomValues(c);
+          await navigator.credentials.get({ publicKey: { challenge: c, rpId: window.location.hostname || 'localhost', userVerification: 'required', timeout: 60000 } });
+          isNewUser = !user.vehicles || user.vehicles.length === 0;
+          if (user.isAdmin) isNewUser = false;
+          authenticateUser(user);
+        } else showToast('Biometria não suportada.', 'warning');
+      } catch(e) { showToast('Biometria cancelada.', 'warning'); }
+      biometricBtn.disabled = false; biometricBtn.innerHTML = '<i class="fas fa-fingerprint"></i> Entrar com Biometria';
+    });
+
+    // ==================== LOGOUT ====================
+    logoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('storm_authenticated'); sessionStorage.removeItem('storm_user_cpf');
+      currentUser = null; isNewUser = false;
+      mainScreen.classList.remove('active'); loginScreen.classList.remove('hidden');
+      cpfInput.value = ''; clearPinInputs(); hideAllErrors();
+      userAvatar.classList.remove('logged-in', 'admin-avatar'); userAvatar.innerHTML = '<i class="fas fa-user-shield"></i>';
+      adminBadge.style.display = 'none';
+      if (currentMap) { currentMap.remove(); currentMap = null; }
+      showToast('Logout realizado.', 'info');
+    });
+
+    document.getElementById('forgotPin').addEventListener('click', () => showToast('Recuperação enviada.', 'info'));
+
+    // ==================== UPDATES ====================
+    function updateInvoiceDisplay(inv) {
+      const s = document.getElementById('invoiceStatus'), d = document.getElementById('dueDate'), p = document.getElementById('paymentStatus');
+      if (d) d.textContent = inv.dueDate;
+      if (s) {
+        s.className = 'invoice-status';
+        if (inv.status === 'paid') { s.classList.add('paid'); s.innerHTML = '<i class="fas fa-check-circle"></i> Pago'; if (p) { p.textContent = 'Pago'; p.className = 'text-success'; } }
+        else if (inv.status === 'pending') { s.classList.add('pending'); s.innerHTML = '<i class="fas fa-clock"></i> Pendente'; if (p) { p.textContent = 'Pendente'; p.className = 'text-warning'; } }
+        else { s.classList.add('overdue'); s.innerHTML = '<i class="fas fa-exclamation-circle"></i> Atrasado'; if (p) { p.textContent = 'Atrasado'; p.className = 'text-danger'; } }
+      }
+    }
+
+    function getActiveVehicle() {
+      if (!currentUser || !currentUser.vehicles || currentUser.vehicles.length === 0) return null;
+      if (currentUser.activeVehicleId) return currentUser.vehicles.find(v => v.id === currentUser.activeVehicleId) || currentUser.vehicles[0];
+      return currentUser.vehicles[0];
+    }
+
+    function updateVehicleDisplays(v) {
+      if (v) {
+        const els = {
+          vehicleNameDisplay: document.getElementById('vehicleNameDisplay'),
+          vehicleBrandDisplay: document.getElementById('vehicleBrandDisplay'),
+          vehicleYearDisplay: document.getElementById('vehicleYearDisplay'),
+          vehiclePlateDisplay: document.getElementById('vehiclePlateDisplay')
+        };
+        if (els.vehicleNameDisplay) els.vehicleNameDisplay.textContent = `${v.model} ${v.brand}`;
+        if (els.vehicleBrandDisplay) els.vehicleBrandDisplay.textContent = v.brand;
+        if (els.vehicleYearDisplay) els.vehicleYearDisplay.textContent = v.year;
+        if (els.vehiclePlateDisplay) els.vehiclePlateDisplay.textContent = v.plate;
+      }
+    }
+
+    function updateProfileDisplays(u) {
+      document.getElementById('profileName').textContent = u.name;
+      document.getElementById('profileCpf').textContent = 'CPF: ' + formatCPF(u.cpf);
+      document.getElementById('displayName').textContent = u.name;
+      document.getElementById('displayEmail').textContent = u.email;
+      document.getElementById('displayPhone').textContent = u.phone || 'Não informado';
+      const pa = document.getElementById('profileAvatar');
+      if (u.profileImage) pa.innerHTML = `<img src="${u.profileImage}" alt="Foto">`; else pa.innerHTML = '<i class="fas fa-user"></i>';
+      if (u.profileImage) userAvatar.innerHTML = `<img src="${u.profileImage}" alt="Foto" style="width:100%;height:100%;object-fit:cover;">`;
+      if (u.isAdmin) { userAvatar.classList.add('admin-avatar'); adminBadge.style.display = 'inline-flex'; }
+    }
+
+    function renderVehicleList() {
+      const container = document.getElementById('vehiclesList');
+      if (!container || !currentUser) return;
+      container.innerHTML = '';
+      if (!currentUser.vehicles || currentUser.vehicles.length === 0) {
+        container.innerHTML = '<p style="font-size:0.8rem;color:#7e8fb0;text-align:center;">Nenhum veículo cadastrado.</p>'; return;
+      }
+      currentUser.vehicles.forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'vehicle-list-item' + (v.id === currentUser.activeVehicleId ? ' active-vehicle' : '');
+        div.innerHTML = `
+          <div class="vehicle-list-icon"><i class="fas fa-car-side"></i></div>
+          <div class="vehicle-list-info"><h4>${v.model} (${v.plate})</h4><small>${v.brand} • ${v.year} • ${v.color}</small>${v.trackingActive ? '<div style="font-size:0.65rem;color:#2aff7a;"><i class="fas fa-satellite-dish"></i> Rastreamento Ativo</div>' : '<div style="font-size:0.65rem;color:#ffa500;"><i class="fas fa-satellite-dish"></i> Rastreamento Pausado</div>'}</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="vehicle-list-badge ${v.installed ? 'installed' : 'pending-install'}">${v.installed ? 'Instalado' : 'Pendente'}</span>
+            ${v.installed ? `<button class="tracking-toggle-btn ${v.trackingActive ? 'deactivate' : 'activate'}" data-vid="${v.id}"><i class="fas fa-${v.trackingActive ? 'pause' : 'play'}"></i> ${v.trackingActive ? 'Desativar' : 'Ativar'}</button>` : `<button class="whatsapp-vehicle-btn" data-vid="${v.id}" data-vehicle='${JSON.stringify(v).replace(/'/g, "\\'")}'><i class="fab fa-whatsapp"></i> Agendar Instalação</button>`}
+          </div>`;
+        
+        div.querySelector('.vehicle-list-icon').addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentUser.activeVehicleId = v.id;
+          USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+          const idx = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf);
+          if (idx >= 0) { USERS_DATABASE[idx] = currentUser; saveUsersDB(); }
+          updateVehicleDisplays(v);
+          renderVehicleList();
+          updateMapForVehicle(v);
+          showToast(`Veículo ${v.model} selecionado.`, 'info');
+        });
+        
+        div.querySelector('.vehicle-list-info').addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentUser.activeVehicleId = v.id;
+          USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+          const idx = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf);
+          if (idx >= 0) { USERS_DATABASE[idx] = currentUser; saveUsersDB(); }
+          updateVehicleDisplays(v);
+          renderVehicleList();
+          updateMapForVehicle(v);
+          showToast(`Veículo ${v.model} selecionado.`, 'info');
+        });
+        
+        const toggleBtn = div.querySelector('.tracking-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clientToggleTracking(v.id);
+          });
+        }
+        
+        const whatsappBtn = div.querySelector('.whatsapp-vehicle-btn');
+        if (whatsappBtn) {
+          whatsappBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const vehicleData = JSON.parse(whatsappBtn.dataset.vehicle);
+            openWhatsAppForSchedule(vehicleData);
+          });
+        }
+        
+        container.appendChild(div);
+      });
+    }
+
+    // ==================== MODAL ADICIONAR VEÍCULO ====================
+    function showAddVehicleModal() {
+      const ex = document.querySelector('.modal-overlay'); if (ex) ex.remove();
+      const ov = document.createElement('div'); ov.className = 'modal-overlay';
+      ov.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-title"><i class="fas fa-car"></i> Adicionar Veículo</div>
+          <div class="input-group"><label class="input-label">MONTADORA</label><select class="input-field" id="modalBrand" style="appearance:none;cursor:pointer;"><option value="">Selecione</option>${Object.keys(CAR_DATABASE).sort().map(b => `<option value="${b}">${b}</option>`).join('')}</select></div>
+          <div class="input-group"><label class="input-label">MODELO</label><select class="input-field" id="modalModel" style="appearance:none;cursor:pointer;" disabled><option value="">Primeiro selecione a montadora</option></select></div>
+          <div class="input-group"><label class="input-label">ANO</label><select class="input-field" id="modalYear" style="appearance:none;cursor:pointer;" disabled><option value="">Primeiro selecione o modelo</option></select></div>
+          <div class="input-group"><label class="input-label">PLACA</label><input type="text" class="input-field" id="modalPlate" placeholder="DIV7J44" maxlength="7" style="text-transform:uppercase;"></div>
+          <div class="input-group"><label class="input-label">COR</label><select class="input-field" id="modalColor" style="appearance:none;cursor:pointer;"><option value="">Selecione</option><option>Prata</option><option>Preto</option><option>Branco</option><option>Vermelho</option><option>Azul</option><option>Cinza</option><option>Verde</option><option>Marrom</option><option>Bege</option><option>Amarelo</option><option>Laranja</option><option>Outra</option></select></div>
+          <div style="display:flex;gap:10px;margin-top:16px;"><button class="invoice-action-btn secondary" id="cancelAddVehicle" style="flex:1;">Cancelar</button><button class="profile-save-btn" id="confirmAddVehicle" style="flex:1;margin-top:0;">Adicionar</button></div>
+        </div>`;
+      document.body.appendChild(ov);
+
+      document.getElementById('modalBrand').addEventListener('change', function() {
+        const ms = document.getElementById('modalModel'), ys = document.getElementById('modalYear');
+        ms.innerHTML = '<option value="">Selecione</option>'; ys.innerHTML = '<option value="">Primeiro selecione o modelo</option>'; ys.disabled = true;
+        if (this.value && CAR_DATABASE[this.value]) { ms.disabled = false; Object.keys(CAR_DATABASE[this.value].models).sort().forEach(m => ms.innerHTML += `<option value="${m}">${m}</option>`); } else ms.disabled = true;
+      });
+      document.getElementById('modalModel').addEventListener('change', function() {
+        const b = document.getElementById('modalBrand').value, ys = document.getElementById('modalYear');
+        ys.innerHTML = '<option value="">Selecione</option>';
+        if (b && this.value && CAR_DATABASE[b]?.models[this.value]) { ys.disabled = false; CAR_DATABASE[b].models[this.value].sort().reverse().forEach(y => ys.innerHTML += `<option value="${y}">${y}</option>`); } else ys.disabled = true;
+      });
+      document.getElementById('cancelAddVehicle').addEventListener('click', () => ov.remove());
+      document.getElementById('confirmAddVehicle').addEventListener('click', () => {
+        const b = document.getElementById('modalBrand').value, m = document.getElementById('modalModel').value, y = document.getElementById('modalYear').value;
+        const pl = document.getElementById('modalPlate').value.trim().toUpperCase(), co = document.getElementById('modalColor').value;
+        if (!b || !m || !y) { showToast('Preencha todos.', 'warning'); return; }
+        if (!pl || pl.length < 7) { showToast('Placa inválida.', 'warning'); return; }
+        if (!co) { showToast('Cor obrigatória.', 'warning'); return; }
+        const nv = { id: 'v' + Date.now(), model: m, brand: b, year: y, plate: pl, color: co, installed: false, installDate: null, trackingActive: false, trackerId: null };
+        if (!currentUser.vehicles) currentUser.vehicles = [];
+        currentUser.vehicles.push(nv); if (!currentUser.activeVehicleId) currentUser.activeVehicleId = nv.id;
+        USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+        const idx = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf); if (idx >= 0) { USERS_DATABASE[idx] = currentUser; saveUsersDB(); }
+        ov.remove(); renderVehicleList(); showToast('✅ Adicionado!', 'success');
+        
+        const shouldOpenWhatsApp = confirm('Veículo adicionado! Deseja agendar a instalação agora pelo WhatsApp?');
+        if (shouldOpenWhatsApp) {
+          openWhatsAppForSchedule(nv);
+        }
+      });
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    }
+
+    // ==================== MAPA ====================
+    function initMap(v) {
+      const mapEl = document.getElementById('interactiveMap');
+      if (!mapEl) return;
+      if (currentMap) { currentMap.remove(); currentMap = null; }
+      
+      const vehicle = v || getActiveVehicle();
+      const carName = vehicle ? `${vehicle.model} ${vehicle.brand}` : 'Veículo';
+      const carPlate = vehicle ? vehicle.plate : '---';
+      
+      const map = L.map('interactiveMap').setView([-23.5832, -46.6325], 16);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OSM &copy; CartoDB', subdomains: 'abcd', maxZoom: 19, minZoom: 12
+      }).addTo(map);
+      
+      const icon = L.divIcon({
+        html: '<div style="background:#0a5cce;width:44px;height:44px;border-radius:44px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 16px #008cff,0 0 8px #008cff;border:2px solid white;"><i class="fas fa-car" style="color:white;"></i></div>',
+        className: 'custom-car-marker', iconSize: [44,44], iconAnchor: [22,22], popupAnchor: [0,-22]
+      });
+      
+      L.marker([-23.5832, -46.6325], { icon }).addTo(map)
+        .bindPopup(`<b>${carName}</b><br/>Placa ${carPlate}<br/>${ignitionOn ? '🟢 Ignição Ligada' : '🔴 Ignição Desligada'}`)
+        .openPopup();
+      
+      L.circle([-23.5832, -46.6325], { color: '#008cff', weight: 1, fillColor: '#008cff', fillOpacity: 0.15, radius: 40 }).addTo(map);
+      
+      currentMap = map;
+      setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    function updateMapForVehicle(v) {
+      if (!v) return;
+      const mapEl = document.getElementById('interactiveMap');
+      if (!mapEl) return;
+      
+      if (currentMap) { currentMap.remove(); currentMap = null; }
+      
+      const map = L.map('interactiveMap').setView([-23.5832, -46.6325], 16);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OSM &copy; CartoDB', subdomains: 'abcd', maxZoom: 19, minZoom: 12
+      }).addTo(map);
+      
+      const icon = L.divIcon({
+        html: '<div style="background:#0a5cce;width:44px;height:44px;border-radius:44px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 16px #008cff,0 0 8px #008cff;border:2px solid white;"><i class="fas fa-car" style="color:white;"></i></div>',
+        className: 'custom-car-marker', iconSize: [44,44], iconAnchor: [22,22], popupAnchor: [0,-22]
+      });
+      
+      L.marker([-23.5832, -46.6325], { icon }).addTo(map)
+        .bindPopup(`<b>${v.model} ${v.brand}</b><br/>Placa ${v.plate}<br/>${ignitionOn ? '🟢 Ignição Ligada' : '🔴 Ignição Desligada'}`)
+        .openPopup();
+      
+      L.circle([-23.5832, -46.6325], { color: '#008cff', weight: 1, fillColor: '#008cff', fillOpacity: 0.15, radius: 40 }).addTo(map);
+      
+      currentMap = map;
+      setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    // ==================== MAIN SCREEN ====================
+    function showMainScreen(u) {
+      loginScreen.classList.add('hidden');
+      vehicleRegisterScreen.classList.remove('active'); vehicleRegisterScreen.classList.add('hidden');
+      mainScreen.classList.add('active');
+      
+      ignitionOn = true;
+      updateIgnitionBadge();
+      
+      if (u) {
+        userNameDisplay.textContent = `Olá, ${u.name.split(' ')[0]}`;
+        userCpfDisplay.textContent = `CPF: ${formatCPF(u.cpf)}`;
+        if (u.invoice) updateInvoiceDisplay(u.invoice);
+        updateProfileDisplays(u);
+        const av = getActiveVehicle();
+        if (av) updateVehicleDisplays(av);
+        if (u.profileImage) userAvatar.innerHTML = `<img src="${u.profileImage}" alt="Foto" style="width:100%;height:100%;object-fit:cover;">`;
+        if (u.isAdmin) { userAvatar.classList.add('admin-avatar'); adminBadge.style.display = 'inline-flex'; }
+      }
+      userAvatar.classList.add('logged-in');
+      
+      initNavigation();
+      const av = getActiveVehicle();
+      initMap(av);
+      initActionCards();
+      
+      if (isCurrentUserAdmin()) addAdminNavItem();
+      
+      document.getElementById('addVehicleBtn').onclick = showAddVehicleModal;
+      document.getElementById('addVehicleBtn2').onclick = showAddVehicleModal;
+      
+      document.getElementById('cancelSubscriptionBtn').onclick = cancelUserSubscription;
+      
+      document.getElementById('payMonthlyBtn').onclick = redirectToMensalidadePayment;
+      
+      document.getElementById('editPersonalDataBtn').onclick = function() {
+        if (!currentUser) return;
+        document.getElementById('personalDataDisplay').style.display = 'none';
+        document.getElementById('personalDataForm').style.display = 'block';
+        document.getElementById('editName').value = currentUser.name;
+        document.getElementById('editEmail').value = currentUser.email;
+        document.getElementById('editPhone').value = currentUser.phone || '';
+        const ep = [document.getElementById('editPin1'), document.getElementById('editPin2'), document.getElementById('editPin3'), document.getElementById('editPin4')];
+        clearPinInputs(ep); setupPinInputs(ep, null);
+      };
+      document.getElementById('cancelPersonalEdit').onclick = function() {
+        document.getElementById('personalDataDisplay').style.display = 'block';
+        document.getElementById('personalDataForm').style.display = 'none';
+      };
+      document.getElementById('savePersonalData').onclick = function() {
+        if (!currentUser) return;
+        const n = document.getElementById('editName').value.trim(), e = document.getElementById('editEmail').value.trim(), p = document.getElementById('editPhone').value.trim();
+        const ep = [document.getElementById('editPin1'), document.getElementById('editPin2'), document.getElementById('editPin3'), document.getElementById('editPin4')];
+        const np = getPinValue(ep);
+        if (!n || n.length < 3) { showToast('Nome obrigatório.', 'danger'); return; }
+        if (!validateEmail(e)) { showToast('E-mail inválido.', 'danger'); return; }
+        currentUser.name = n; currentUser.email = e; currentUser.phone = p;
+        if (np.length === 4) currentUser.pin = np;
+        USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+        const idx = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf);
+        if (idx >= 0) { USERS_DATABASE[idx] = currentUser; saveUsersDB(); }
+        updateProfileDisplays(currentUser); userNameDisplay.textContent = `Olá, ${n.split(' ')[0]}`;
+        document.getElementById('personalDataDisplay').style.display = 'block'; document.getElementById('personalDataForm').style.display = 'none';
+        showToast('✅ Atualizado!', 'success');
+      };
+      
+      document.getElementById('avatarEditBtn').onclick = function() { document.getElementById('avatarFileInput').click(); };
+      document.getElementById('avatarFileInput').onchange = function(e) {
+        const f = e.target.files[0];
+        if (f) {
+          const r = new FileReader();
+          r.onload = ev => {
+            const img = ev.target.result;
+            document.getElementById('profileAvatar').innerHTML = `<img src="${img}" alt="Foto">`;
+            userAvatar.innerHTML = `<img src="${img}" alt="Foto" style="width:100%;height:100%;object-fit:cover;">`;
+            if (currentUser) { currentUser.profileImage = img; USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]'); const idx = USERS_DATABASE.findIndex(u => u.cpf === currentUser.cpf); if (idx >= 0) { USERS_DATABASE[idx] = currentUser; saveUsersDB(); } }
+            if (currentUser.isAdmin) userAvatar.classList.add('admin-avatar');
+            showToast('📸 Atualizada!', 'success');
+          };
+          r.readAsDataURL(f);
+        }
+      };
+      
+      document.getElementById('editPhone').addEventListener('input', (e) => { e.target.value = formatPhone(e.target.value); });
+      
+      document.getElementById('viewHistoryBtn').onclick = function() { showToast('📋 Carregando...', 'info'); setTimeout(() => showToast('✅ 12 faturas.', 'success'), 1000); };
+      
+      if (isCurrentUserAdmin()) {
+        document.getElementById('globalTrackingToggle').addEventListener('change', function() { showToast(this.checked ? '🟢 Global ativado.' : '🔴 Global desativado.', this.checked ? 'success' : 'warning'); });
+        document.getElementById('installAlertsToggle').addEventListener('change', function() { showToast(this.checked ? '🔔 Alertas on.' : '🔕 Alertas off.', 'info'); });
+        document.getElementById('securityModeToggle').addEventListener('change', function() { showToast(this.checked ? '🛡️ Segurança reforçada!' : '🛡️ Normal.', this.checked ? 'admin' : 'info'); });
+        document.getElementById('emailNotificationsToggle').addEventListener('change', function() { showToast(this.checked ? '📧 Notificações on.' : '📧 Notificações off.', 'info'); });
+      }
+      
+      switchSection('home');
+    }
+
+    function addAdminNavItem() {
+      const bn = document.getElementById('bottomNav');
+      if (document.querySelector('.nav-item[data-section="admin"]')) return;
+      const ani = document.createElement('div'); ani.className = 'nav-item admin-nav'; ani.dataset.section = 'admin';
+      ani.innerHTML = '<i class="fas fa-shield-haltered"></i><span>Admin</span>';
+      const pn = document.querySelector('.nav-item[data-section="profile"]');
+      bn.insertBefore(ani, pn);
+      ani.onclick = function() { switchSection('admin'); if (isCurrentUserAdmin()) renderAdminPanel(); };
+    }
+
+    function switchSection(name) {
+      document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const map = { home: 'homeSection', invoice: 'invoiceSection', support: 'supportSection', profile: 'profileSection', admin: 'adminSection' };
+      if (map[name]) {
+        document.getElementById(map[name]).classList.add('active');
+        if (name === 'profile') { renderVehicleList(); }
+        if (name === 'admin' && isCurrentUserAdmin()) renderAdminPanel();
+        if (name === 'home' && currentMap) setTimeout(() => currentMap.invalidateSize(), 150);
+      }
+      document.querySelectorAll('.nav-item').forEach(item => { if (item.dataset.section === name) item.classList.add('active'); });
+    }
+
+    function initNavigation() {
+      document.querySelectorAll('.nav-item').forEach(item => { item.onclick = function() { switchSection(this.dataset.section); }; });
+    }
+
+    function initActionCards() {
+      let blocked = false, theft = false, siren = false;
+      
+      document.getElementById('blockBtn').onclick = function() {
+        blocked = !blocked;
+        this.querySelector('.action-icon i').className = blocked ? 'fas fa-unlock-alt' : 'fas fa-lock';
+        this.style.borderLeft = blocked ? '3px solid #ff6060' : '';
+        showToast(blocked ? '🔒 Bloqueado!' : '🔓 Liberado!', blocked ? 'danger' : 'info');
+      };
+      
+      document.getElementById('theftBtn').onclick = function() {
+        theft = !theft;
+        this.querySelector('.action-icon i').className = theft ? 'fas fa-skull-crosswalk' : 'fas fa-bolt';
+        this.style.backgroundColor = theft ? 'rgba(255,40,40,0.15)' : '';
+        this.style.border = theft ? '1px solid #ff4d4d' : '';
+        showToast(theft ? '⚠️ MODO ROUBO!' : '✅ Normal.', theft ? 'danger' : 'info');
+      };
+      
+      document.getElementById('sirenBtn').onclick = function() {
+        siren = !siren;
+        const i = this.querySelector('.action-icon i'), h = this.querySelector('h4'), p = this.querySelector('p');
+        if (siren) {
+          i.className = 'fas fa-volume-up'; h.textContent = 'Sirene Ativa'; h.style.color = '#ff6060';
+          p.textContent = 'Clique para desligar'; p.style.color = '#ff6060';
+          this.style.backgroundColor = 'rgba(255,40,40,0.15)'; this.style.border = '1px solid #ff4d4d'; this.style.animation = 'pulseCard 0.8s infinite';
+          showToast('🔊 Sirene!', 'danger');
+        } else {
+          i.className = 'fas fa-bell'; h.textContent = 'Disparar Sirene'; h.style.color = '';
+          p.textContent = 'Alerta sonoro'; p.style.color = '';
+          this.style.backgroundColor = ''; this.style.border = ''; this.style.animation = '';
+          showToast('🔕 Desligada.', 'info');
+        }
+      };
+      
+      document.getElementById('ignitionStatusBadge').addEventListener('click', toggleIgnition);
+    }
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      ensureAdminExists();
+      
+      if (sessionStorage.getItem('storm_authenticated') === 'true') {
+        const cpf = sessionStorage.getItem('storm_user_cpf');
+        USERS_DATABASE = JSON.parse(localStorage.getItem('storm_users_db') || '[]');
+        const user = USERS_DATABASE.find(u => u.cpf === cpf);
+        if (user) {
+          currentUser = user;
+          if (user.isAdmin) isNewUser = false;
+          else isNewUser = !user.vehicles || user.vehicles.length === 0;
+          if (isNewUser) showVehicleRegisterScreen();
+          else showMainScreen(user);
+          return;
+        }
+      }
+
+      const saved = getSavedLogin();
+      if (saved && saved.cpf) {
+        cpfInput.value = formatCPF(saved.cpf);
+        if (saved.pin && saved.pin.length === 4) {
+          for (let i = 0; i < 4; i++) { pinInputs[i].value = saved.pin[i]; pinInputs[i].classList.add('filled'); }
+        }
+        if (saved.profileImage) userAvatar.innerHTML = `<img src="${saved.profileImage}" alt="Foto" style="width:100%;height:100%;object-fit:cover;">`;
+        rememberMe.checked = true;
+      }
+    }
+
+    init();
+    cpfInput.focus();
+  })();
+</script>
+</body>
+</html>
